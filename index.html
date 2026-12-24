@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiki工具箱 · 本地离线版</title>
+<style>
+:root{
+  --bg:#fdf5e6; --card:rgba(255,255,255,.88); --ink:#4a3b2c; --muted:#8b7967; --line:#f0e2cc;
+  --primary:#c07c33; --primary-d:#a96928; --primary-soft:#fbf0e2;
+  --ok:#2b9a6f; --ok-soft:#e7f8ef; --warn:#c58225; --warn-soft:#fff4dc;
+  --danger:#d64545; --danger-soft:#fdeaea;
+  --shadow:0 10px 30px rgba(190,140,90,.13); --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:linear-gradient(180deg,#fffbf5 0%,#fdf5e6 58%,#fff6e8 100%);
+  background-attachment:fixed;color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:14px;line-height:1.55;overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit}
+a{color:var(--primary);text-decoration:none}
+/* ---------- 星星人背景层 ---------- */
+.skybg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.skybg svg{position:absolute;display:block}
+.skybg .cloud{opacity:.72}
+/* 背景小星星固定不动 */
+.skybg .starman,.skybg .spark{animation:none}
+.skybg .spark{opacity:.72}
+.app{position:relative;z-index:1;display:flex;min-height:100vh;padding:20px 22px 40px;gap:20px;max-width:1560px;margin:0 auto}
+/* ---------- Sidebar ---------- */
+.side{
+  width:288px;flex:0 0 288px;background:var(--card);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.95);border-radius:22px;box-shadow:var(--shadow);
+  color:var(--ink);display:flex;flex-direction:column;position:sticky;top:20px;height:calc(100vh - 40px);overflow-y:auto;
+}
+.brand{padding:18px 16px 16px;border-bottom:1px dashed var(--line)}
+.brand-mark{display:flex;align-items:center;gap:11px}
+.brand-icon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:linear-gradient(135deg,#fff1dc,#ffe0e8);display:grid;place-items:center;filter:drop-shadow(0 4px 8px rgba(255,138,91,.22));position:relative;cursor:pointer;user-select:none;transition:box-shadow .18s,transform .18s}
+.brand-icon:hover{box-shadow:0 0 0 2px #f2c796,0 4px 10px rgba(255,138,91,.25)}
+.brand-icon img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.avatar-edit{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#c07c33;color:#fff;font-size:11px;line-height:19px;text-align:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.16);opacity:0;transition:opacity .18s}
+.brand-icon:hover .avatar-edit{opacity:1}
+.avatar-menu{position:fixed;z-index:80;min-width:128px;background:#fffdf9;border:1px solid var(--line);border-radius:11px;box-shadow:0 10px 26px rgba(120,80,40,.18);padding:5px;display:flex;flex-direction:column}
+.avatar-menu button{background:none;border:0;text-align:left;padding:7px 10px;border-radius:7px;font-size:12px;color:var(--ink);cursor:pointer}
+.avatar-menu button:hover{background:var(--primary-soft);color:var(--primary-d)}
+.avatar-modal{position:fixed;inset:0;z-index:90;background:rgba(58,44,38,.46);display:grid;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+.avatar-modal-card{background:#fffdf9;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(90,55,25,.28);padding:18px;max-width:340px;width:100%}
+.avatar-modal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.avatar-modal-h b{font-size:14px}
+.avatar-modal-h button{background:none;border:0;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
+.avatar-big{width:240px;height:240px;max-width:100%;margin:0 auto;border-radius:28px;background:linear-gradient(135deg,#fff1dc,#ffe0e8);display:grid;place-items:center;overflow:hidden;box-shadow:0 8px 22px rgba(255,138,91,.18)}
+.avatar-big img{width:100%;height:100%;object-fit:cover}
+.avatar-modal-f{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.3px;background:linear-gradient(90deg,#c07c33,#e0964a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+.privacy{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 10px;border-radius:999px;background:#eafaf2;color:#2b9a6f;font-size:11px;font-weight:600;border:1px solid #cdeedd}
+.privacy i{width:6px;height:6px;border-radius:50%;background:#37c08a;display:inline-block}
+.side-sec{padding:16px 12px 4px;font-size:11px;letter-spacing:.8px;color:#b0987f;text-transform:uppercase;font-weight:700}
+.nav{display:flex;flex-direction:column;gap:6px;padding:6px 12px 12px}
+.nav-item{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:13px;border:1px solid transparent;background:transparent;color:var(--ink);text-align:left;cursor:pointer;transition:.18s;width:100%}
+.nav-item:hover{background:rgba(255,240,228,.9)}
+.nav-item.active{background:linear-gradient(120deg,#fbf0e2,#fce9d8);border-color:#e9cfa9;box-shadow:0 4px 12px rgba(255,138,91,.1)}
+.nav-num{flex:0 0 26px;height:26px;border-radius:8px;background:#fff5eb;color:#e68255;display:grid;place-items:center;font-size:11px;font-weight:800;border:1px solid #ffe1ce}
+.nav-item.active .nav-num{background:linear-gradient(135deg,#d98b3e,#c07c33);color:#fff;border-color:transparent}
+.nav-body{flex:1;min-width:0}
+.nav-title{font-weight:700;font-size:13px;line-height:1.3}
+.nav-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.side-foot{padding:12px 16px 18px;margin-top:auto;border-top:1px dashed var(--line);font-size:11px;color:#a6927d}
+.stage-box{padding:0 12px 8px}
+.stage-toggle{display:flex;align-items:center;gap:7px;font-size:11px;color:#8b7967;cursor:pointer;padding:4px}
+.stage-toggle input{accent-color:var(--primary)}
+.stage-list{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow:auto}
+.stage-item{background:rgba(255,250,244,.9);border:1px solid #f4e6d4;border-radius:8px;padding:6px 8px;font-size:11px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.stage-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-item button{background:none;border:0;color:#e2754d;cursor:pointer;font-size:11px;padding:0 2px;font-weight:600}
+.stage-item button.del{color:#d64545}
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;padding:24px 30px 60px;max-width:1420px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:flex-end;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;transition:.16s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#ffc9a8;background:#fff8f0;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(120deg,#d98b3e,#c07c33);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(192,124,51,.24)}
+.btn.primary:hover{background:linear-gradient(120deg,#c9843a,#ad6b29)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.info{background:var(--primary-soft);color:#d8663f}
+/* ---------- Form ---------- */
+.drop{border:2px dashed #f3c6a8;border-radius:14px;padding:24px 18px;text-align:center;background:rgba(255,250,244,.8);cursor:pointer;transition:.18s}
+.drop:hover,.drop.over{border-color:#ff9d73;background:#fff4e9}
+.drop-icon{width:42px;height:42px;margin:0 auto 8px;border-radius:12px;background:#ffece0;color:#e2754d;display:grid;place-items:center;font-size:20px;font-weight:800}
+.drop b{display:block;font-size:14px;color:#e2754d}
+.drop small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.drop input{display:none}
+.file-chip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:7px 12px;background:#fff0e4;border:1px solid #ffd9c2;border-radius:9px;font-size:12px;color:#b04f2c}
+.file-chip button{border:0;background:none;color:#e2754d;cursor:pointer;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:#7a6352}
+.field select,.field input[type=text],.field input[type=number],.field textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fffdf9;color:var(--ink);outline:none;font-size:13px}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:#ff9d73;box-shadow:0 0 0 3px rgba(255,138,91,.12)}
+.field .hint{font-size:11px;color:var(--muted)}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#6b5644;cursor:pointer;padding:6px 0}
+.check input{accent-color:var(--primary);width:15px;height:15px}
+.form-actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+details.rules{margin-top:14px;border:1px solid #f2e3d0;border-radius:10px;background:rgba(255,250,244,.85)}
+details.rules summary{cursor:pointer;padding:9px 12px;font-size:12px;font-weight:700;color:#8a6552;list-style:none}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules summary:before{content:"▸ ";color:var(--primary)}
+details.rules[open] summary:before{content:"▾ "}
+details.rules .rule-body{padding:0 14px 12px;font-size:12px;color:#7a6352}
+details.rules ul{margin:6px 0;padding-left:18px}
+details.rules li{margin:4px 0}
+/* ---------- Results ---------- */
+.metrics{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.metric{background:#fffaf3;border:1px solid #f5e5d2;border-radius:12px;padding:10px 14px;min-width:130px}
+.metric .k{font-size:11px;color:var(--muted)}
+.metric .v{font-size:18px;font-weight:800;margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums}
+.metric .v.ok{color:var(--ok)} .metric .v.warn{color:var(--warn)} .metric .v.bad{color:var(--danger)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:0;padding-bottom:8px}
+.tab{border:1px solid var(--line);background:#fffaf3;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#8b7967}
+.tab.active{background:linear-gradient(120deg,#d98b3e,#c07c33);border-color:transparent;color:#fff}
+.table-wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:0 0 10px 10px;background:#fffdfa}
+table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+th,td{padding:7px 10px;border:1px solid #f4e8da;text-align:left}
+th{background:#fff1e4;font-weight:700;color:#8a5d45;position:sticky;top:0;z-index:1}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.neg{color:var(--danger)}
+tr.yellow td{background:#fff9c4}
+tr.red td{background:#ffc7ce;color:#9c0006}
+tr.orange td{background:#fce4d6;color:#c00000}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.downloads{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.log{margin-top:14px;background:#3a2c26;color:#ffe9db;border-radius:10px;padding:12px 14px;font-family:Consolas,Monaco,monospace;font-size:11px;line-height:1.65;max-height:210px;overflow:auto;white-space:pre-wrap}
+.log .w{color:#ffd479}.log .e{color:#ff9e9e}.log .g{color:#8ff0c9}
+.voucher-row{display:flex;gap:10px;max-width:420px}
+.voucher-row input:first-child{flex:0 0 150px}
+.field-note{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+.card-h-actions{display:flex;align-items:center;gap:8px}
+.history-hint{margin:0 0 12px;font-size:11px;color:var(--muted)}
+.history-table th{font-size:11px}
+.history-table td{font-size:12px;vertical-align:middle}
+.run-time{line-height:1.5;white-space:nowrap}
+.run-time small{display:block;font-size:10px;color:var(--muted)}
+.run-result.err{color:#c0392b;cursor:pointer}
+.run-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.run-dot.ok{background:var(--ok)}
+.run-dot.err{background:var(--danger)}
+.hist-detail td{background:rgba(255,255,255,.55);padding:12px 14px}
+.alert{padding:10px 14px;border-radius:9px;font-size:12px;margin-bottom:12px}
+.alert.err{background:var(--danger-soft);color:#991b1b;border:1px solid #f6c6c6}
+.alert.info{background:var(--primary-soft);color:#b04f2c;border:1px solid #ffd9c2}
+.alert.warn{background:var(--warn-soft);color:#92400e;border:1px solid #f3d99c}
+.manual-table{width:100%;font-size:11px;margin-top:10px}
+.manual-table input,.manual-table select{width:100%;min-width:64px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;font-size:11px;background:#fffdf9}
+.hidden{display:none!important}
+@media(max-width:960px){.app{flex-direction:column;padding:14px}.side{width:100%;height:auto;position:static;flex:none}.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.main{padding:18px 16px 40px}.hero-art{opacity:.35;right:-20px}}
+
+</style>
+</head>
+<body>
+<div class="skybg" aria-hidden="true">
+  <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="kiki-g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFE394"/><stop offset="45%" stop-color="#FFD66B"/><stop offset="100%" stop-color="#EAB14A"/>
+      </linearGradient>
+      <symbol id="kiki-star" viewBox="0 0 100 100">
+        <circle cx="14" cy="60" r="9" fill="url(#kiki-g)" stroke="#E39B36" stroke-width="2"/>
+        <circle cx="86" cy="60" r="9" fill="url(#kiki-g)" stroke="#E39B36" stroke-width="2"/>
+        <path d="M45.9,15.6 Q50.0,8.0 54.1,15.6 L59.5,25.8 Q63.5,33.4 72.0,34.9 L83.3,36.9 Q91.8,38.4 85.9,44.6 L77.9,52.9 Q71.9,59.1 73.1,67.7 L74.7,79.0 Q75.9,87.6 68.1,83.8 L57.8,78.8 Q50.0,75.0 42.2,78.8 L31.9,83.8 Q24.1,87.6 25.3,79.0 L26.9,67.7 Q28.1,59.1 22.1,52.9 L14.1,44.6 Q8.2,38.4 16.7,36.9 L28.0,34.9 Q36.5,33.4 40.5,25.8 Z" fill="url(#kiki-g)" stroke="#E39B36" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse cx="46" cy="33" rx="14" ry="6.5" fill="#fff" opacity=".32" transform="rotate(-18 46 33)"/>
+        <ellipse cx="36" cy="56.5" rx="5" ry="3.2" fill="#FBAA85" opacity=".92"/>
+        <ellipse cx="64" cy="56.5" rx="5" ry="3.2" fill="#FBAA85" opacity=".92"/>
+        <circle cx="43.5" cy="49" r="2.5" fill="#5A4334"/><circle cx="56.5" cy="49" r="2.5" fill="#5A4334"/>
+        <path d="M46.5,56 Q50,60.5 53.5,56" fill="none" stroke="#5A4334" stroke-width="2.1" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="kiki-ghost" viewBox="0 0 100 100"><path d="M45.9,15.6 Q50.0,8.0 54.1,15.6 L59.5,25.8 Q63.5,33.4 72.0,34.9 L83.3,36.9 Q91.8,38.4 85.9,44.6 L77.9,52.9 Q71.9,59.1 73.1,67.7 L74.7,79.0 Q75.9,87.6 68.1,83.8 L57.8,78.8 Q50.0,75.0 42.2,78.8 L31.9,83.8 Q24.1,87.6 25.3,79.0 L26.9,67.7 Q28.1,59.1 22.1,52.9 L14.1,44.6 Q8.2,38.4 16.7,36.9 L28.0,34.9 Q36.5,33.4 40.5,25.8 Z" fill="#F6E2BE" stroke="#F0D5A8" stroke-width="1.5"/></symbol>
+      <symbol id="spark" viewBox="0 0 40 40"><path d="M20,1 Q21,16 39,20 Q21,24 20,39 Q19,24 1,20 Q19,16 20,1 Z" fill="currentColor"/></symbol>
+    </defs>
+    <use href="#kiki-star" class="starman" style="--r:-12deg;--d:0.2s;opacity:0.42" x="32" y="135" width="92" height="92"/>
+    <use href="#kiki-star" class="starman" style="--r:12deg;--d:1.4s;opacity:0.45" x="1245" y="55" width="108" height="108"/>
+    <use href="#kiki-star" class="starman" style="--r:9deg;--d:2.2s;opacity:0.36" x="350" y="675" width="76" height="76"/>
+    <use href="#kiki-star" class="starman" style="--r:-16deg;--d:0.9s;opacity:0.38" x="1015" y="650" width="118" height="118"/>
+    <use href="#kiki-star" class="starman" style="--r:18deg;--d:3s;opacity:0.28" x="635" y="20" width="62" height="62"/>
+    <use href="#kiki-star" class="starman" style="--r:-8deg;--d:1.9s;opacity:0.3" x="1390" y="430" width="70" height="70"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:0.00s" x="26" y="112" width="18" height="18" opacity="0.85"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:0.35s" x="118" y="44" width="12" height="12" opacity="0.75"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:0.70s" x="220" y="88" width="14" height="14" opacity="0.8"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:1.05s" x="344" y="26" width="16" height="16" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:1.40s" x="478" y="96" width="20" height="20" opacity="0.72"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:1.75s" x="612" y="40" width="13" height="13" opacity="0.8"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:2.10s" x="760" y="110" width="17" height="17" opacity="0.72"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:0.00s" x="920" y="54" width="14" height="14" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:0.35s" x="1080" y="96" width="20" height="20" opacity="0.78"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:0.70s" x="1240" y="46" width="15" height="15" opacity="0.8"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:1.05s" x="1380" y="120" width="18" height="18" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:1.40s" x="70" y="290" width="14" height="14" opacity="0.65"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:1.75s" x="180" y="370" width="20" height="20" opacity="0.72"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:2.10s" x="310" y="250" width="11" height="11" opacity="0.8"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:0.00s" x="440" y="330" width="15" height="15" opacity="0.62"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:0.35s" x="580" y="280" width="22" height="22" opacity="0.6"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:0.70s" x="720" y="360" width="13" height="13" opacity="0.75"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:1.05s" x="860" y="250" width="18" height="18" opacity="0.65"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:1.40s" x="1010" y="340" width="14" height="14" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:1.75s" x="1150" y="270" width="20" height="20" opacity="0.68"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:2.10s" x="1300" y="360" width="15" height="15" opacity="0.65"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:0.00s" x="1420" y="250" width="12" height="12" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:0.35s" x="40" y="520" width="16" height="16" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:0.70s" x="160" y="610" width="12" height="12" opacity="0.62"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:1.05s" x="280" y="540" width="19" height="19" opacity="0.65"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:1.40s" x="420" y="620" width="13" height="13" opacity="0.72"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:1.75s" x="560" y="520" width="16" height="16" opacity="0.6"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:2.10s" x="700" y="610" width="20" height="20" opacity="0.62"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:0.00s" x="840" y="540" width="12" height="12" opacity="0.7"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:0.35s" x="980" y="620" width="17" height="17" opacity="0.6"/>
+    <use href="#spark" class="spark" style="color:#F8D6C7;--d:0.70s" x="1120" y="530" width="14" height="14" opacity="0.68"/>
+    <use href="#spark" class="spark" style="color:#FDE3AF;--d:1.05s" x="1260" y="610" width="19" height="19" opacity="0.65"/>
+    <use href="#spark" class="spark" style="color:#B6C6EB;--d:1.40s" x="1400" y="540" width="13" height="13" opacity="0.62"/>
+    <use href="#kiki-ghost" x="-24" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.55"/>
+    <use href="#kiki-ghost" x="128" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.42"/>
+    <use href="#kiki-ghost" x="280" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.55"/>
+    <use href="#kiki-ghost" x="432" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.42"/>
+    <use href="#kiki-ghost" x="584" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.55"/>
+    <use href="#kiki-ghost" x="736" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.42"/>
+    <use href="#kiki-ghost" x="888" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.55"/>
+    <use href="#kiki-ghost" x="1040" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.42"/>
+    <use href="#kiki-ghost" x="1192" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.55"/>
+    <use href="#kiki-ghost" x="1344" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.42"/>
+    <use href="#kiki-ghost" x="1496" y="100%" style="transform:translateY(-66px)" width="104" height="104" opacity="0.55"/>
+  </svg>
+</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark"><div class="brand-icon" id="avatarBox" title="双击查看头像 · 右键更换头像"><div id="avatarDefault"><svg viewBox="0 0 100 100" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kb-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE394"/><stop offset="45%" stop-color="#FFD66B"/><stop offset="100%" stop-color="#EAB14A"/></linearGradient></defs><circle cx="14" cy="60" r="9" fill="url(#kb-g)" stroke="#E39B36" stroke-width="2"/><circle cx="86" cy="60" r="9" fill="url(#kb-g)" stroke="#E39B36" stroke-width="2"/><path d="M45.9,15.6 Q50.0,8.0 54.1,15.6 L59.5,25.8 Q63.5,33.4 72.0,34.9 L83.3,36.9 Q91.8,38.4 85.9,44.6 L77.9,52.9 Q71.9,59.1 73.1,67.7 L74.7,79.0 Q75.9,87.6 68.1,83.8 L57.8,78.8 Q50.0,75.0 42.2,78.8 L31.9,83.8 Q24.1,87.6 25.3,79.0 L26.9,67.7 Q28.1,59.1 22.1,52.9 L14.1,44.6 Q8.2,38.4 16.7,36.9 L28.0,34.9 Q36.5,33.4 40.5,25.8 Z" fill="url(#kb-g)" stroke="#E39B36" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="46" cy="33" rx="14" ry="6.5" fill="#fff" opacity=".32" transform="rotate(-18 46 33)"/><ellipse cx="36" cy="56.5" rx="5" ry="3.2" fill="#FBAA85" opacity=".92"/><ellipse cx="64" cy="56.5" rx="5" ry="3.2" fill="#FBAA85" opacity=".92"/><circle cx="43.5" cy="49" r="2.5" fill="#5A4334"/><circle cx="56.5" cy="49" r="2.5" fill="#5A4334"/><path d="M46.5,56 Q50,60.5 53.5,56" fill="none" stroke="#5A4334" stroke-width="2.1" stroke-linecap="round"/></svg></div><img id="avatarImg" class="hidden" alt="头像"><span class="avatar-edit" id="avatarEdit" title="更换头像">✎</span></div><div><h1>Kiki工具箱</h1><p>5 个技能 · 纯前端离线版</p></div></div>
+      <input type="file" id="avatarInput" accept="image/*" style="display:none">
+      <div class="avatar-menu hidden" id="avatarMenu">
+        <button data-act="view">查看头像</button>
+        <button data-act="change">更换头像</button>
+        <button data-act="reset">恢复默认</button>
+      </div>
+      <div class="privacy"><i></i>全部在本机浏览器处理 · 零上传</div>
+    </div>
+    <div class="side-sec">功能选择</div>
+    <div class="nav" id="nav"></div>
+    <div class="side-sec">本机暂存（可选）</div>
+    <div class="stage-box">
+      <label class="stage-toggle"><input type="checkbox" id="stageEnable"> 启用 IndexedDB 暂存结果</label>
+      <div class="stage-list" id="stageList"></div>
+    </div>
+    <div class="side-foot">单文件 HTML · 零外部依赖<br>数据源与业务口径来自 5 个已建 Skill</div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="top-actions">
+        <button class="btn sm" id="btnSample">载入示例数据</button>
+        <button class="btn sm" id="btnClear">清空本机暂存</button>
+      </div>
+    </div>
+    <section class="card" id="inputCard"></section>
+    <section class="card hidden" id="resultCard">
+      <div class="card-h"><h3><span class="bar"></span>生成结果</h3><span id="resultMeta" class="badge info"></span></div>
+      <div id="resultBody"></div>
+    </section>
+    <section class="card" id="historyCard">
+      <div class="card-h"><h3><span class="bar"></span>最近运行</h3><div class="card-h-actions"><span class="badge info" id="historyCount">0 条</span><button class="btn sm" id="btnClearHistory">清空记录</button></div></div>
+      <p class="history-hint">点击「查看结果」可回看指标、告警与日志；成功记录可在「重新导出」列重新下载当次生成的文件。<span id="historyMsg" style="color:var(--danger);margin-left:8px"></span></p>
+      <div id="historyBody"></div>
+    </section>
+  </main>
+</div>
+<div class="avatar-modal hidden" id="avatarModal">
+  <div class="avatar-modal-card">
+    <div class="avatar-modal-h"><b>头像预览</b><button id="avatarModalClose" title="关闭">×</button></div>
+    <div class="avatar-big" id="avatarBig"></div>
+    <div class="avatar-modal-f">
+      <button class="btn sm" id="avatarModalChange">更换头像</button>
+      <button class="btn sm" id="avatarModalReset">恢复默认</button>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ============================================================
+   0. 基础工具
+   ============================================================ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = v => v == null ? '' : String(v).trim();
+const num = v => {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const s = String(v).replace(/,/g, '').replace(/[¥￥\s]/g, '').trim();
+  const f = parseFloat(s);
+  return isNaN(f) ? 0 : f;
+};
+const roundN = (x, n=2) => { const p = 10 ** n; const v = (Math.abs(x) * p) + 1e-9; return (x < 0 ? -1 : 1) * Math.round(v) / p; };
+const round2 = x => roundN(x, 2);
+const fmtMoney = (x, d=2) => (x == null || x === '' || isNaN(x)) ? '' : Number(x).toLocaleString('zh-CN', {minimumFractionDigits:d, maximumFractionDigits:d});
+const dateISO = d => {
+  if (d instanceof Date) return d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0');
+  return norm(d);
+};
+const excelSerialToDate = (n, date1904=false) => {
+  const base = date1904 ? Date.UTC(1904,0,1) : Date.UTC(1899,11,30);
+  return new Date(base + Math.round(Number(n) * 86400000));
+};
+const dateToExcelSerial = d => Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(1899,11,30)) / 86400000);
+const safeName = (s, limit=31) => {
+  let t = String(s == null ? '' : s);
+  for (const ch of '\\/:*?"<>|[]') t = t.split(ch).join('');
+  t = t.trim() || '未命名';
+  return t.slice(0, limit);
+};
+const toBytes = async file => new Uint8Array(await file.arrayBuffer());
+const decodeBytes = (bytes, enc='utf-8') => { try { return new TextDecoder(enc).decode(bytes); } catch { return new TextDecoder('utf-8').decode(bytes); } };
+const utf8 = s => new TextEncoder().encode(s);
+function saveBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const csvEscapeCell = v => {
+  const s = v == null ? '' : String(v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+};
+
+/* ============================================================
+   1. 纯 JS raw-DEFLATE 解压 + CRC32
+   ============================================================ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i=0;i<256;i++){ let c=i; for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[i]=c>>>0; }
+  return t;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF;
+  for (let i=0;i<bytes.length;i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function inflateRaw(src){
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  let buf = new Uint8Array(Math.max(1024, src.length * 3 + 64)), len = 0;
+  const ensure = n => { if (len + n <= buf.length) return; let cap = buf.length; while (cap < len + n) cap *= 2; const nb = new Uint8Array(cap); nb.set(buf.subarray(0, len)); buf = nb; };
+  const pb = b => { ensure(1); buf[len++] = b; };
+  const bits = n => {
+    if (!n) return 0;
+    while (bitCnt < n) { bitBuf |= (pos < src.length ? src[pos++] : 0) << bitCnt; bitCnt += 8; }
+    const v = bitBuf & ((1 << n) - 1);
+    bitBuf >>>= n; bitCnt -= n;
+    return v;
+  };
+  const align = () => { pos -= Math.floor(bitCnt / 8); bitBuf = 0; bitCnt = 0; };
+  const makeTree = lengths => {
+    let max = 0; for (const l of lengths) if (l > max) max = l;
+    const count = new Int32Array(max + 2);
+    for (const l of lengths) if (l) count[l]++;
+    let left = 1;
+    for (let b=1;b<=max;b++){ left = (left << 1) - count[b]; if (left < 0) throw new Error('Huffman 长度非法'); }
+    const offs = new Int32Array(max + 2);
+    let total = 0;
+    for (let b=1;b<=max;b++){ offs[b] = total; total += count[b]; }
+    const sym = new Int32Array(total);
+    for (let i=0;i<lengths.length;i++) if (lengths[i]) sym[offs[lengths[i]]++] = i;
+    return { count, sym, max };
+  };
+  const dec = t => {
+    let code = 0, first = 0, index = 0;
+    for (let l=1;l<=t.max;l++){
+      code |= bits(1);
+      const c = t.count[l];
+      if (code - c < first) return t.sym[index + (code - first)];
+      index += c; first = (first + c) << 1; code <<= 1;
+    }
+    throw new Error('Huffman 码非法');
+  };
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const CL = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const fixedLit = (() => { const a = new Array(288); for(let i=0;i<288;i++) a[i] = i<144?8:i<256?9:i<280?7:8; return makeTree(a); })();
+  const fixedDist = makeTree(new Array(30).fill(5));
+  let final = false;
+  while (!final) {
+    final = !!bits(1);
+    const type = bits(2);
+    if (type === 0) {
+      align();
+      const blen = src[pos] | (src[pos+1] << 8);
+      pos += 4;
+      ensure(blen);
+      for (let i=0;i<blen;i++) buf[len++] = src[pos++];
+    } else if (type === 1 || type === 2) {
+      let litTree, distTree;
+      if (type === 1) { litTree = fixedLit; distTree = fixedDist; }
+      else {
+        const hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+        const clen = new Array(19).fill(0);
+        for (let i=0;i<hclen;i++) clen[CL[i]] = bits(3);
+        const clTree = makeTree(clen);
+        const all = [];
+        while (all.length < hlit + hdist) {
+          const s = dec(clTree);
+          if (s < 16) all.push(s);
+          else if (s === 16) { const r = bits(2) + 3, p = all[all.length-1] || 0; for(let i=0;i<r;i++) all.push(p); }
+          else if (s === 17) { const r = bits(3) + 3; for(let i=0;i<r;i++) all.push(0); }
+          else { const r = bits(7) + 11; for(let i=0;i<r;i++) all.push(0); }
+        }
+        litTree = makeTree(all.slice(0, hlit));
+        distTree = makeTree(all.slice(hlit, hlit + hdist));
+      }
+      while (true) {
+        const s = dec(litTree);
+        if (s < 256) { pb(s); continue; }
+        if (s === 256) break;
+        const li = s - 257;
+        if (li >= LB.length) throw new Error('DEFLATE 长度码越界');
+        const length = LB[li] + bits(LE[li]);
+        const di = dec(distTree);
+        if (di >= DB.length) throw new Error('DEFLATE 距离码越界');
+        const dist = DB[di] + bits(DE[di]);
+        if (dist > len) throw new Error('DEFLATE 距离越界');
+        ensure(length);
+        for (let i=0;i<length;i++) { buf[len] = buf[len - dist]; len++; }
+      }
+    } else throw new Error('不支持的 DEFLATE 块类型');
+  }
+  return buf.subarray(0, len);
+}
+function inflateZlib(src){
+  if (src.length > 2 && (src[0] === 0x78)) return inflateRaw(src.subarray(2));
+  return inflateRaw(src);
+}
+
+/* ============================================================
+   2. ZIP 读写（STORE 写 / STORE+DEFLATE 读）
+   ============================================================ */
+function decodeZipName(bytes, utf8Flag){
+  if (utf8Flag) return decodeBytes(bytes, 'utf-8');
+  const cp = decodeBytes(bytes, 'ibm437');
+  let raw;
+  try { raw = utf8(cp); } catch { return cp; }
+  const u = decodeBytes(raw, 'utf-8');
+  if (!u.includes('\uFFFD')) return u;
+  const gb = decodeBytes(raw, 'gb18030');
+  if (/[\u4e00-\u9fff]/.test(gb)) return gb;
+  const v = decodeBytes(raw, 'windows-1258');
+  if (!v.includes('\uFFFD')) return v;
+  return cp;
+}
+function zipRead(bytes){
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 ZIP 文件（未找到 EOCD）');
+  const total = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const files = new Map();
+  for (let i=0;i<total;i++){
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP 中央目录损坏');
+    const flag = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true), nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true), cmtLen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = decodeZipName(bytes.subarray(p + 46, p + 46 + nameLen), !!(flag & 0x800));
+    p += 46 + nameLen + extraLen + cmtLen;
+    if (name.endsWith('/')) continue;
+    if (dv.getUint32(lho, true) !== 0x04034b50) throw new Error('ZIP 局部头损坏：' + name);
+    const lnameLen = dv.getUint16(lho + 26, true), lextraLen = dv.getUint16(lho + 28, true);
+    const dataStart = lho + 30 + lnameLen + lextraLen;
+    let data = bytes.subarray(dataStart, dataStart + compSize);
+    if (method === 8) data = inflateRaw(data);
+    else if (method !== 0) throw new Error('ZIP 使用了不支持的压缩方式 ' + method + '：' + name);
+    files.set(name.replace(/\\/g, '/'), data);
+  }
+  return files;
+}
+function zipWrite(entries){
+  const parts = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth()+1) & 15) << 5) | (now.getDate() & 31);
+  for (const [name, content] of entries){
+    const nb = utf8(name), data = ArrayBuffer.isView(content) ? new Uint8Array(content.buffer, content.byteOffset, content.byteLength) : utf8(String(content));
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nb.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x800, true);
+    lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nb.length, true); lv.setUint16(28, 0, true);
+    lh.set(nb, 30);
+    parts.push(lh, data);
+    const ch = new Uint8Array(46 + nb.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x800, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nb, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdSize = central.reduce((a,b) => a + b.length, 0);
+  const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true); ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  const all = [...parts, ...central, eocd];
+  const out = new Uint8Array(all.reduce((a,b)=>a+b.length, 0));
+  let p2 = 0;
+  for (const part of all) { out.set(part, p2); p2 += part.length; }
+  return out;
+}
+const zipBlob = entries => new Blob([zipWrite(entries)], {type:'application/zip'});
+
+/* ============================================================
+   3. XLSX 读取（缓存值 data_only 语义 + 日期样式识别）
+   ============================================================ */
+const XML_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+function parseXML(bytes){
+  const doc = new DOMParser().parseFromString(decodeBytes(bytes), 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('XML 解析失败：' + doc.querySelector('parsererror').textContent.slice(0,120));
+  return doc;
+}
+function colToIdx(ref){
+  let n = 0;
+  for (let i=0;i<ref.length;i++){ const c = ref.charCodeAt(i); if (c>=65&&c<=90) n = n*26 + (c-64); else if (c>=97&&c<=122) n = n*26 + (c-96); else break; }
+  return n - 1;
+}
+function idxToCol(n){ let s=''; n++; while(n){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); } return s; }
+function isDateFormat(code){
+  if (!code) return false;
+  const cleaned = code.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '');
+  return /[ymdhs]/i.test(cleaned) && !/^[#0.,]+$/.test(cleaned);
+}
+function xlsxRead(bytes){
+  const files = zipRead(bytes);
+  const get = n => files.get(n) || files.get('xl/' + n) || files.get('/' + n);
+  const wbDoc = parseXML(get('xl/workbook.xml'));
+  const date1904 = (wbDoc.getElementsByTagNameNS(XML_NS,'workbookPr')[0]?.getAttribute('date1904') || '0') === '1';
+  const relsDoc = parseXML(get('xl/_rels/workbook.xml.rels'));
+  const relMap = new Map();
+  for (const r of relsDoc.getElementsByTagName('Relationship')) relMap.set(r.getAttribute('Id'), r.getAttribute('Target'));
+  let shared = [];
+  const ss = get('xl/sharedStrings.xml');
+  if (ss) {
+    const d = parseXML(ss);
+    for (const si of d.getElementsByTagNameNS(XML_NS,'si')) shared.push(si.textContent);
+  }
+  let xfFmt = [];
+  const st = get('xl/styles.xml');
+  if (st) {
+    const d = parseXML(st);
+    const custom = new Map();
+    for (const nf of d.getElementsByTagNameNS(XML_NS,'numFmt')) custom.set(+nf.getAttribute('numFmtId'), nf.getAttribute('formatCode'));
+    const xfs = d.getElementsByTagNameNS(XML_NS,'cellXfs')[0];
+    if (xfs) for (const xf of xfs.getElementsByTagNameNS(XML_NS,'xf')) {
+      const id = +xf.getAttribute('numFmtId') || 0;
+      xfFmt.push({ id, date: (id>=14&&id<=22)||(id>=45&&id<=47)||isDateFormat(custom.get(id)) });
+    }
+  }
+  const sheets = {}, sheetNames = [];
+  for (const sh of wbDoc.getElementsByTagNameNS(XML_NS,'sheet')) {
+    const name = sh.getAttribute('name');
+    let target = relMap.get(sh.getAttribute('r:id') || (sh.getAttributeNS ? sh.getAttributeNS(REL_NS, 'id') : '')) || '';
+    target = target.replace(/^\//, '');
+    if (!target.startsWith('xl/')) target = 'xl/' + target;
+    const data = files.get(target);
+    if (!data) { sheets[name] = { rows: [], maxRow: 0, maxCol: 0 }; sheetNames.push(name); continue; }
+    const d = parseXML(data);
+    const rows = [];
+    let maxRow = 0, maxCol = 0;
+    for (const rowEl of d.getElementsByTagNameNS(XML_NS,'row')) {
+      const r = (+rowEl.getAttribute('r') || rows.length + 1) - 1;
+      if (r > 500000) break;
+      const arr = rows[r] || (rows[r] = []);
+      for (const c of rowEl.getElementsByTagNameNS(XML_NS,'c')) {
+        const ref = c.getAttribute('r') || '';
+        const ci = ref ? colToIdx(ref) : arr.length;
+        if (ci > 199) continue;
+        const t = c.getAttribute('t') || 'n';
+        const s = +c.getAttribute('s') || 0;
+        const vEl = c.getElementsByTagNameNS(XML_NS,'v')[0];
+        let val = null;
+        if (t === 'inlineStr') val = c.getElementsByTagNameNS(XML_NS,'t')[0]?.textContent ?? '';
+        else if (vEl) {
+          const raw = vEl.textContent;
+          if (t === 's') val = shared[+raw] ?? '';
+          else if (t === 'str' || t === 'e') val = raw;
+          else if (t === 'b') val = raw === '1';
+          else if (raw !== '') {
+            const n = Number(raw);
+            val = isNaN(n) ? raw : n;
+            if (typeof val === 'number' && xfFmt[s]?.date && val > 0 && val < 100000) val = excelSerialToDate(val, date1904);
+          }
+        }
+        arr[ci] = val;
+        if (r + 1 > maxRow) maxRow = r + 1;
+        if (ci + 1 > maxCol) maxCol = ci + 1;
+      }
+    }
+    sheets[name] = { rows, maxRow, maxCol };
+    sheetNames.push(name);
+  }
+  return { sheetNames, sheets };
+}
+function cellAt(sheet, r1, c1){ return sheet?.rows?.[r1-1]?.[c1-1] ?? null; }
+
+/* ============================================================
+   4. XLSX 写入（样式 / 公式 / 日期 / 批注 / 冻结 / 筛选 / 合并）
+   ============================================================ */
+class StyleRegistry {
+  constructor(){
+    this.fonts = [{k:'', xml:'<font><sz val="10"/><name val="微软雅黑"/></font>'}];
+    this.fills = ['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'];
+    this.borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
+    this.numFmts = [];
+    this.xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+    this.map = new Map();
+  }
+  get(style){
+    if (style == null) return 0;
+    if (typeof style === 'number') return style;
+    const key = JSON.stringify(style);
+    if (this.map.has(key)) return this.map.get(key);
+    const fk = [style.bold?'b':'', style.italic?'i':'', style.size||10, style.color||''].join('|');
+    let fontId = this.fonts.findIndex(x => x.k === fk);
+    if (fontId < 0) {
+      fontId = this.fonts.length;
+      let xml = '<font>';
+      if (style.bold) xml += '<b/>';
+      if (style.italic) xml += '<i/>';
+      xml += '<sz val="' + (style.size||10) + '"/>';
+      if (style.color) xml += '<color rgb="FF' + style.color.replace('#','') + '"/>';
+      xml += '<name val="微软雅黑"/></font>';
+      this.fonts.push({k:fk, xml});
+    }
+    const fillXml = style.fill ? '<fill><patternFill patternType="solid"><fgColor rgb="FF' + style.fill.replace('#','') + '"/><bgColor indexed="64"/></patternFill></fill>' : null;
+    let fillId = fillXml ? this.fills.indexOf(fillXml) : 0;
+    if (fillXml && fillId < 0) { fillId = this.fills.length; this.fills.push(fillXml); }
+    const thin = style.border === 'thin';
+    const borderXml = thin ? '<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>' : null;
+    let borderId = thin ? this.borders.indexOf(borderXml) : 0;
+    if (borderXml && borderId < 0) { borderId = this.borders.length; this.borders.push(borderXml); }
+    let numFmtId = 0;
+    if (style.format) {
+      let found = this.numFmts.find(x => x.code === style.format);
+      if (!found) { found = { id: 164 + this.numFmts.length, code: style.format }; this.numFmts.push(found); }
+      numFmtId = found.id;
+    }
+    const al = (style.align || style.valign || style.wrap) ? ' applyAlignment="1"><alignment' +
+      (style.align ? ' horizontal="' + style.align + '"' : '') +
+      (style.valign ? ' vertical="' + style.valign + '"' : '') +
+      (style.wrap ? ' wrapText="1"' : '') + '/></xf>' : '/>';
+    const idx = this.xfs.length;
+    this.xfs.push('<xf numFmtId="' + numFmtId + '" fontId="' + fontId + '" fillId="' + fillId + '" borderId="' + borderId + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"' + al);
+    this.map.set(key, idx);
+    return idx;
+  }
+  stylesXml(){
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="' + XML_NS + '">' +
+      (this.numFmts.length ? '<numFmts count="' + this.numFmts.length + '">' + this.numFmts.map(n => '<numFmt numFmtId="' + n.id + '" formatCode="' + esc(n.code) + '"/>').join('') + '</numFmts>' : '') +
+      '<fonts count="' + this.fonts.length + '">' + this.fonts.map(f => f.xml).join('') + '</fonts>' +
+      '<fills count="' + this.fills.length + '">' + this.fills.join('') + '</fills>' +
+      '<borders count="' + this.borders.length + '">' + this.borders.join('') + '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="' + this.xfs.length + '">' + this.xfs.join('') + '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+      '</styleSheet>';
+  }
+}
+function xlsxWrite(spec){
+  const sr = new StyleRegistry();
+  const entries = [];
+  const sheetXmls = [];
+  const files = { '[Content_Types].xml': '', '_rels/.rels': '', 'xl/workbook.xml': '', 'xl/_rels/workbook.xml.rels': '', 'xl/styles.xml': '' };
+  spec.sheets.forEach((sh, idx) => {
+    const rows = sh.rows || [];
+    let maxCol = 0;
+    const rowXmls = [];
+    let comments = null;
+    rows.forEach((row, ri) => {
+      const r = ri + 1;
+      const cells = [];
+      (row || []).forEach((raw, ci) => {
+        if (raw == null || raw === '') return;
+        let v = raw, f = null, s = null, t = null;
+        if (typeof raw === 'object' && !(raw instanceof Date)) {
+          v = raw.v; f = raw.f || null; s = raw.s != null ? raw.s : (raw.style || null);
+          if (raw.t) t = raw.t;
+        }
+        const styleIdx = sr.get(s);
+        if (v == null && f == null && styleIdx === 0) return;
+        const ref = idxToCol(ci) + r;
+        let attrs = ' r="' + ref + '" s="' + styleIdx + '"';
+        let body = '';
+        if (v == null && f == null) { cells.push('<c' + attrs + '/>'); return; }
+        if (f != null) {
+          body += '<f>' + esc(String(f).replace(/^=/, '')) + '</f>';
+          if (v != null && v !== '') {
+            if (typeof v === 'string' || t === 'str') { attrs += ' t="str"'; body += '<v>' + esc(v) + '</v>'; }
+            else body += '<v>' + v + '</v>';
+          } else { attrs += ' t="str"'; body += '<v></v>'; }
+        } else if (v instanceof Date) {
+          body += '<v>' + dateToExcelSerial(v) + '</v>';
+        } else if (typeof v === 'number' && isFinite(v)) {
+          body += '<v>' + v + '</v>';
+        } else if (typeof v === 'boolean') {
+          attrs += ' t="b"'; body += '<v>' + (v ? 1 : 0) + '</v>';
+        } else if (v === '') {
+          cells.push('<c' + attrs + '/>'); return;
+        } else {
+          attrs += ' t="inlineStr"'; body += '<is><t xml:space="preserve">' + esc(v) + '</t></is>';
+        }
+        cells.push('<c' + attrs + '>' + body + '</c>');
+        if (typeof raw === 'object' && !(raw instanceof Date) && raw.comment) {
+          (comments ||= []).push({ ref, text: String(raw.comment), author: raw.author || 'Kiki工具箱' });
+        }
+        if (ci + 1 > maxCol) maxCol = ci + 1;
+      });
+      const ht = sh.rowHeights?.[r];
+      rowXmls.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells.join('') + '</row>');
+    });
+    const lastCol = idxToCol(Math.max(maxCol - 1, 0));
+    const lastRow = Math.max(rows.length, 1);
+    let views = '<sheetViews><sheetView workbookViewId="0"';
+    if (sh.showGridLines === false) views += ' showGridLines="0"';
+    views += '>';
+    const fr = sh.freeze?.rows || 0, fc = sh.freeze?.cols || 0;
+    if (fr || fc) views += '<pane' + (fc ? ' xSplit="' + fc + '"' : '') + (fr ? ' ySplit="' + fr + '"' : '') +
+      ' topLeftCell="' + idxToCol(fc) + (fr + 1) + '" activePane="' + (fr && fc ? 'bottomRight' : fr ? 'bottomLeft' : 'topRight') + '" state="frozen"/>';
+    views += '</sheetView></sheetViews>';
+    const cols = sh.columns ? '<cols>' + Object.entries(sh.columns).map(([col, w]) => {
+      const c1 = colToIdx(col), c2 = typeof col === 'string' && col.includes(':') ? colToIdx(col.split(':')[1]) : c1;
+      return '<col min="' + (c1+1) + '" max="' + (c2+1) + '" width="' + w + '" customWidth="1"/>';
+    }).join('') + '</cols>' : '';
+    const merges = sh.merges?.length ? '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(m => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' : '';
+    const filter = sh.filter ? '<autoFilter ref="' + sh.filter + '"/>' : '';
+    const legacy = comments ? '<legacyDrawing r:id="rId1"/>' : '';
+    const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="' + XML_NS + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<dimension ref="A1:' + lastCol + lastRow + '"/>' + views +
+      '<sheetFormatPr defaultRowHeight="15"/>' + cols +
+      '<sheetData>' + rowXmls.join('') + '</sheetData>' + merges + filter +
+      '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' + legacy + '</worksheet>';
+    const sheetPath = 'xl/worksheets/sheet' + (idx+1) + '.xml';
+    files[sheetPath] = xml;
+    sheetXmls.push(sheetPath);
+    if (comments) {
+      const cid = idx + 1;
+      const cxml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<comments xmlns="' + XML_NS + '"><authors><author>' + esc(comments[0].author) + '</author></authors>' +
+        '<commentList>' + comments.map(c => '<comment ref="' + c.ref + '" authorId="0"><text><t>' + esc(c.text) + '</t></text></comment>').join('') + '</commentList></comments>';
+      files['xl/comments' + cid + '.xml'] = cxml;
+      const shape = comments.map((c,i) => '<v:shape id="_x0000_s' + (1025+i) + '" type="#_x0000_t202" style="position:absolute;margin-left:80pt;margin-top:' + (i*20) + 'pt;width:120pt;height:45pt;z-index:' + (i+1) + '" fillcolor="#ffffe1" o:insetmode="auto"><v:fill color2="#ffffe1"/><v:shadow on="t" color="black" obscured="t"/><v:path o:connecttype="none"/><v:textbox style="mso-direction-alt:auto"><div style="text-align:left"></div></v:textbox><x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>2, 15, ' + (i+1) + ', 10, 6, 15, ' + (i+4) + ', 10</x:Anchor><x:AutoFill>False</x:AutoFill><x:Row>' + (parseInt(c.ref.replace(/[A-Z]/g,''),10)-1) + '</x:Row><x:Column>' + colToIdx(c.ref) + '</x:Column></x:ClientData></v:shape>').join('');
+      files['xl/drawings/vmlDrawing' + cid + '.vml'] = '<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="' + cid + '"/></o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe"><v:stroke joinstyle="miter"/><v:path gradientshapeok="t" o:connecttype="rect"/></v:shapetype>' + shape + '</xml>';
+      files['xl/worksheets/_rels/sheet' + (idx+1) + '.xml.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments' + cid + '.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing' + cid + '.vml"/>' +
+        '</Relationships>';
+    }
+  });
+  files['xl/styles.xml'] = sr.stylesXml();
+  files['xl/workbook.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="' + XML_NS + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets>' + spec.sheets.map((sh,i) => '<sheet name="' + esc(safeName(sh.name)) + '" sheetId="' + (i+1) + '" r:id="rId' + (i+1) + '"/>').join('') + '</sheets></workbook>';
+  files['xl/_rels/workbook.xml.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    sheetXmls.map((p,i) => '<Relationship Id="rId' + (i+1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i+1) + '.xml"/>').join('') +
+    '<Relationship Id="rId' + (sheetXmls.length+1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  files['_rels/.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  files['[Content_Types].xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    sheetXmls.map((p,i) => '<Override PartName="/' + p + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
+    Object.keys(files).filter(k => /^xl\/comments\d+\.xml$/.test(k)).map(k => '<Override PartName="/' + k + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>').join('') +
+    '</Types>';
+  for (const [k,v] of Object.entries(files)) entries.push([k, utf8(v)]);
+  return zipWrite(entries);
+}
+function xlsxBlob(spec){ return new Blob([xlsxWrite(spec)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }
+function sheetToCSV(sh){
+  const rows = sh?.rows || [];
+  return '\uFEFF' + rows.map(r => (r||[]).map(csvEscapeCell).join(',')).join('\r\n');
+}
+
+/* ============================================================
+   5. 通用表头/单元格样式辅助
+   ============================================================ */
+const HEAD_BLUE = { bold:true, color:'1F4E78', fill:'DDEBF7', align:'center', valign:'center', border:'thin' };
+const HEAD_DARK = { bold:true, color:'FFFFFF', fill:'1F3B57', align:'center', valign:'center', wrap:true, border:'thin' };
+const HEAD_LIGHT = { bold:true, color:'FFFFFF', fill:'4472C4', align:'center', valign:'center', wrap:true, border:'thin' };
+const NUMFMT_MONEY = '#,##0.00;[Red]-#,##0.00;"-"';
+const THIN_BORDER = 'thin';
+function autoWidths(rows, headers, min=10, max=40){
+  const out = [];
+  for (let c=0;c<headers.length;c++){
+    let w = String(headers[c]||'').replace(/[^\x00-\xff]/g,'xx').length;
+    for (let r=1;r<Math.min(rows.length, 200)+1;r++){
+      const v = rows[r]?.[c];
+      if (v == null) continue;
+      const s = String(v instanceof Date ? dateISO(v) : v);
+      const n = s.replace(/[^\x00-\xff]/g,'xx').length;
+      if (n > w) w = n;
+    }
+    out.push(Math.min(Math.max(w + 2, min), max));
+  }
+  return out;
+}
+function widthsObj(arr){ const o = {}; arr.forEach((w,i)=>o[idxToCol(i)]=w); return o; }
+function addRowStyle(rows, rowIdx, style){ // rowIdx 1-based
+  const r = rows[rowIdx-1] || (rows[rowIdx-1] = []);
+  for (let i=0;i<r.length;i++) if (r[i] && typeof r[i]==='object' && !(r[i] instanceof Date)) r[i] = {...r[i], style};
+}
+
+/* === MODULES === */
+/* ---------- M1 收入成本明细表提取 ---------- */
+const CURRENCY_MAP = {'人民币':'RMB','澳大利亚元':'AUD','加拿大元':'CAD','欧元':'EUR','英镑':'GBP','港币':'HKD','日元':'JPY','美元':'USD','美金':'USD'};
+const CURRENCY_CODES = new Set(Object.values(CURRENCY_MAP));
+const WOXING_MARKERS = new Set(['归属公司','是否应收','工作号','应收金额','应付金额']);
+const ZHIHUI_MARKERS = new Set(['运单拣货时间','收付类型','本币费用','用户','供应商']);
+const WOXING_COLS = ['财务日期','结算对象','是否应收','工作号','费用名称','ETD','币种','应收金额','应收(折合RMB)','是否完全核销','销账日期','开票日期','发票号'];
+const WOXING_PAY_COLS = ['财务日期','结算对象','是否应收','工作号','费用名称','ETD','币种','应付金额','应付(折合RMB)','是否完全核销','销账日期','开票日期','发票号'];
+const ZHIHUI_RECV_COLS = ['运单拣货时间','用户/供应商','收付类型','运单号','费用类型','费用业务时间','币种','应收金额','应收(折合RMB)','是否核销','费用核销时间'];
+const ZHIHUI_PAY_COLS = ['运单拣货时间','用户/供应商','收付类型','运单号','费用类型','费用业务时间','币种','应付金额','应付(折合RMB)','是否核销','费用核销时间'];
+
+function runIncomeCostDetail(bytes, opts, log){
+  const wb = xlsxRead(bytes);
+  const targets = opts.sheet && opts.sheet !== '__auto__' ? [opts.sheet] : wb.sheetNames;
+  let found = null;
+  for (const sname of targets){
+    const sheet = wb.sheets[sname];
+    if (!sheet) continue;
+    let best = {hr:0, headers:{}, score:0};
+    for (let r=1;r<=Math.min(12, sheet.maxRow);r++){
+      const headers = {};
+      for (let c=1;c<=sheet.maxCol;c++){
+        const name = norm(cellAt(sheet,r,c));
+        if (name && headers[name] == null) headers[name] = c;
+      }
+      const keys = new Set(Object.keys(headers));
+      let score = 0;
+      for (const k of keys) if (WOXING_MARKERS.has(k) || ZHIHUI_MARKERS.has(k)) score++;
+      if (score > best.score) best = {hr:r, headers, score};
+    }
+    if (!best.hr) continue;
+    let wx = 0, zh = 0;
+    for (const k of Object.keys(best.headers)) { if (WOXING_MARKERS.has(k)) wx++; if (ZHIHUI_MARKERS.has(k)) zh++; }
+    if (wx === 0 && zh === 0) continue;
+    const system = wx >= zh ? 'woxing' : 'zhihui';
+    if (opts.system && opts.system !== '__auto__' && system !== opts.system) continue;
+    found = {sname, sheet, ...best, system, wx, zh};
+    break;
+  }
+  if (!found) throw new Error('未在前 12 行识别到沃行/新智慧表头，请用「指定工作表」或检查表头是否被合并单元格拆分');
+  log('识别系统：' + (found.system === 'woxing' ? '沃行' : '新智慧') + ' | 源工作表：' + found.sname + ' | 表头行：' + found.hr + ' | 判据命中：沃行 ' + found.wx + ' / 新智慧 ' + found.zh);
+  const {sheet, hr, headers, system} = found;
+  const g = (r, name) => cellAt(sheet, r, headers[name]);
+  const need = (cols) => { const m = cols.filter(c => headers[c] == null); if (m.length) throw new Error((system==='woxing'?'沃行':'新智慧') + ' 表头缺少必需列：' + m.join('、')); };
+  const stats = {}, unmapped = {};
+  let recvRows = [], payRows = [], recvCols, payCols;
+  if (system === 'woxing') {
+    need(['财务日期','结算对象','是否应收','工作号','费用名称','ETD','币种','应收金额','应收(折合RMB)','应付金额','应付(折合RMB)','是否完全核销','销账日期','开票日期','发票号','归属公司']);
+    for (let r=hr+1;r<=sheet.maxRow;r++){
+      const company = norm(g(r,'归属公司'));
+      if (company && company !== '深圳佳友') { stats['公司不符跳过'] = (stats['公司不符跳过']||0)+1; continue; }
+      const flag = norm(g(r,'是否应收'));
+      if (flag === '是') {
+        recvRows.push([...WOXING_COLS.slice(0,7).map(n=>g(r,n)), g(r,'应收金额'), g(r,'应收(折合RMB)'), ...WOXING_COLS.slice(9).map(n=>g(r,n))]);
+        stats['应收'] = (stats['应收']||0)+1;
+      } else if (flag === '否') {
+        payRows.push([...WOXING_PAY_COLS.slice(0,7).map(n=>g(r,n)), g(r,'应付金额'), g(r,'应付(折合RMB)'), ...WOXING_PAY_COLS.slice(9).map(n=>g(r,n))]);
+        stats['应付'] = (stats['应付']||0)+1;
+      } else stats['是否应收异常跳过'] = (stats['是否应收异常跳过']||0)+1;
+    }
+    recvCols = WOXING_COLS; payCols = WOXING_PAY_COLS;
+  } else {
+    need(['运单拣货时间','用户','供应商','收付类型','运单号','费用类型','费用业务时间','币种','金额','本币费用','是否核销','费用核销时间']);
+    for (let r=hr+1;r<=sheet.maxRow;r++){
+      const payType = norm(g(r,'收付类型'));
+      if (payType !== '应收' && payType !== '应付') { stats['收付类型异常跳过'] = (stats['收付类型异常跳过']||0)+1; continue; }
+      const party = payType === '应收' ? g(r,'用户') : g(r,'供应商');
+      const raw = norm(g(r,'币种'));
+      let ccy = raw;
+      if (CURRENCY_MAP[raw]) ccy = CURRENCY_MAP[raw];
+      else if (CURRENCY_CODES.has(raw)) ccy = raw;
+      else if (raw) unmapped[raw] = (unmapped[raw]||0)+1;
+      const base = [g(r,'运单拣货时间'), party, payType, g(r,'运单号'), g(r,'费用类型'), g(r,'费用业务时间'), ccy];
+      const tail = [g(r,'是否核销'), g(r,'费用核销时间')];
+      const row = [...base, g(r,'金额'), g(r,'本币费用'), ...tail];
+      if (payType === '应收') { recvRows.push(row); stats['应收'] = (stats['应收']||0)+1; }
+      else { payRows.push(row); stats['应付'] = (stats['应付']||0)+1; }
+    }
+    recvCols = ZHIHUI_RECV_COLS; payCols = ZHIHUI_PAY_COLS;
+  }
+  const makeSheet = (title, cols, data) => {
+    const rows = [cols.map(h => ({v:h, style:HEAD_BLUE})), ...data.map(r => r.map(v => ({v})))];
+    return { name:title, rows, freeze:{rows:1}, columns:widthsObj(autoWidths(rows, cols)) };
+  };
+  const outSheets = wb.sheetNames.map(n => ({ name:n, rows: wb.sheets[n].rows.map(r => r ? r.slice() : []) }))
+    .filter(s => s.name !== '应收明细表' && s.name !== '应付明细表');
+  outSheets.push(makeSheet('应收明细表', recvCols, recvRows), makeSheet('应付明细表', payCols, payRows));
+  log('应收明细表：' + recvRows.length + ' 行；应付明细表：' + payRows.length + ' 行');
+  for (const [k,v] of Object.entries(stats)) log('  ' + k + '：' + v);
+  const unmappedKeys = Object.keys(unmapped);
+  if (unmappedKeys.length) log('币种未命中映射（已原样保留）：' + unmappedKeys.map(k=>k+'×'+unmapped[k]).join('，'), 'w');
+  if (system === 'woxing') log('提示：下游计提技能期望 J 列为金蝶编码，本模板 J 列为「是否完全核销」，喂给计提前请先补齐金蝶编码列。', 'w');
+  return {
+    spec: { sheets: outSheets },
+    filename: '收入成本明细表_提取结果.xlsx',
+    previewSheets: [
+      { name:'应收明细表', headers:recvCols, rows:recvRows },
+      { name:'应付明细表', headers:payCols, rows:payRows },
+    ],
+    metrics: [
+      {k:'识别系统', v: system==='woxing'?'沃行':'新智慧'},
+      {k:'应收明细表', v: recvRows.length + ' 行'},
+      {k:'应付明细表', v: payRows.length + ' 行'},
+      {k:'保留原工作表', v: outSheets.length - 2 + ' 张'},
+    ],
+    logs: []
+  };
+}
+
+/* ---------- M2 计提收入+成本 ---------- */
+function findSheetByKeys(wb, ...keys){
+  for (const name of wb.sheetNames){
+    const n = name.replace(/\s+/g,'').toLowerCase();
+    if (keys.every(k => n.includes(k.replace(/\s+/g,'').toLowerCase()))) return wb.sheets[name];
+  }
+  return null;
+}
+function findHeaderRowBy(sheet, headerText, maxScan=12){
+  for (let r=1;r<=Math.min(sheet.maxRow, maxScan);r++)
+    for (let c=1;c<=sheet.maxCol;c++)
+      if (norm(cellAt(sheet,r,c)) === headerText) return r;
+  return 0;
+}
+function colByHeader(sheet, row, candidates){
+  for (let c=1;c<=sheet.maxCol;c++){
+    const v = norm(cellAt(sheet,row,c));
+    for (const cand of candidates) if (v === cand) return c;
+  }
+  return 0;
+}
+function parseDetailSheet(ws){
+  const hr = findHeaderRowBy(ws,'金蝶编码') || 1;
+  const cCode = colByHeader(ws,hr,['金蝶编码']) || 10;
+  const cCur = colByHeader(ws,hr,['币种']) || 7;
+  const cAmt = colByHeader(ws,hr,['应收金额','应付金额']) || 8;
+  const cRmb = colByHeader(ws,hr,['应收(折合RMB)','应付(折合RMB)','应收（折合RMB）','应付（折合RMB）']) || 9;
+  const cObj = colByHeader(ws,hr,['结算对象']) || 2;
+  const agg = new Map(), objByCode = new Map();
+  const addObj = (code,o) => { if (o && o !== '-') { if(!objByCode.has(code)) objByCode.set(code,new Set()); objByCode.get(code).add(o); } };
+  for (let r=hr+1;r<=ws.maxRow;r++){
+    const code = norm(cellAt(ws,r,cCode)), cur = norm(cellAt(ws,r,cCur));
+    if (!code || !cur) continue;
+    const k = code + '\u0001' + cur;
+    const a = agg.get(k) || [0,0];
+    a[0] += num(cellAt(ws,r,cAmt)); a[1] += num(cellAt(ws,r,cRmb));
+    agg.set(k, a); addObj(code, norm(cellAt(ws,r,cObj)));
+  }
+  return {agg, objByCode};
+}
+function parseInvoiceIncomeSheet(ws){
+  const hr = findHeaderRowBy(ws,'金蝶编码') || 1;
+  const cCode = colByHeader(ws,hr,['金蝶编码']) || 25;
+  const cCur = colByHeader(ws,hr,['币种']) || 21;
+  const cOrig = colByHeader(ws,hr,['原币']) || 23;
+  const cRmb = colByHeader(ws,hr,['折合合计(CNY)','折合合计（CNY）','折合RMB']) || 24;
+  const cAmt = colByHeader(ws,hr,['金额']) || 10;
+  const cRate = colByHeader(ws,hr,['汇率']) || 22;
+  const cObj = colByHeader(ws,hr,['结算对象']) || 20;
+  const agg = new Map(), objByCode = new Map();
+  const addObj = (code,o) => { if (o && o !== '-') { if(!objByCode.has(code)) objByCode.set(code,new Set()); objByCode.get(code).add(o); } };
+  for (let r=hr+1;r<=ws.maxRow;r++){
+    const code = norm(cellAt(ws,r,cCode)), cur = norm(cellAt(ws,r,cCur));
+    if (!code || !cur) continue;
+    const w = cellAt(ws,r,cOrig), x = cellAt(ws,r,cRmb);
+    const orig = (w != null && w !== '') ? num(w) : num(cellAt(ws,r,cAmt));
+    const rmb = (x != null && x !== '') ? num(x) : orig * num(cellAt(ws,r,cRate));
+    const k = code + '\u0001' + cur;
+    const a = agg.get(k) || [0,0];
+    a[0] += orig; a[1] += rmb; agg.set(k,a); addObj(code, norm(cellAt(ws,r,cObj)));
+  }
+  return {agg, objByCode};
+}
+function parseInvoiceCostSheet(ws){
+  const hr = findHeaderRowBy(ws,'金蝶编码');
+  if (!hr) throw new Error('开票成本表未找到「金蝶编码」表头');
+  const cCode = colByHeader(ws,hr,['金蝶编码']) || 17;
+  const cCur = colByHeader(ws,hr,['币种']) || 13;
+  const cObj = colByHeader(ws,hr,['结算对象']) || 12;
+  const cOrig = colByHeader(ws,hr,['原币']) || 15;
+  const cRmb = colByHeader(ws,hr,['折合合计(CNY)','折合合计（CNY）','折合RMB']) || 16;
+  const bOrig = colByHeader(ws,hr-1,['原币']) || 6;
+  const bRmb = colByHeader(ws,hr-1,['本位币']) || 7;
+  const agg = new Map(), objByCode = new Map();
+  const addObj = (code,o) => { if (o && o !== '-') { if(!objByCode.has(code)) objByCode.set(code,new Set()); objByCode.get(code).add(o); } };
+  for (let r=hr+1;r<=ws.maxRow;r++){
+    const code = norm(cellAt(ws,r,cCode)), cur = norm(cellAt(ws,r,cCur));
+    if (!code || !cur) continue;
+    if (norm(cellAt(ws,r,4)).includes('期初余额')) continue;
+    const o = cellAt(ws,r,cOrig), p = cellAt(ws,r,cRmb);
+    const orig = (o != null && o !== '') ? num(o) : num(cellAt(ws,r,bOrig));
+    const rmb = (p != null && p !== '') ? num(p) : num(cellAt(ws,r,bRmb));
+    const k = code + '\u0001' + cur;
+    const a = agg.get(k) || [0,0];
+    a[0] += orig; a[1] += rmb; agg.set(k,a); addObj(code, norm(cellAt(ws,r,cObj)));
+  }
+  return {agg, objByCode};
+}
+const VOUCHER_HEADERS = ['日期','凭证字','凭证号','附件数','分录序号','摘要','科目代码','科目名称','借方金额','贷方金额','客户','供应商','职员','项目','部门','存货','自定义辅助核算类别','自定义辅助核算编码','自定义辅助核算类别1','自定义辅助核算编码1','数量','单价','原币金额','币别','汇率'];
+function buildSummarySheetAccrual(rows, word, period){
+  const headers = ['结算对象','金蝶编码','币种','总'+word+'(原币)','总'+word+'(折合RMB)','开票原币','开票折合RMB','未开票'+word+'(原币)','未开票'+word+'(折合RMB)','说明'];
+  const rowsOut = [
+    ['本月应计提未开票'+word+'汇总（'+period+'）',null,null,null,null,null,null,null,null,null].map((v,i)=>i===0?{v,style:{bold:true,size:14,color:'1F3B57'}}:null),
+    ['口径：未开票 = 总金额 − 开票金额（开票含往期、含在总金额中）；按「金蝶编码 + 币种」聚合；负数表示开票大于当月计提，说明列标注冲减往期。',null,null,null,null,null,null,null,null,null].map((v,i)=>i===0?{v,style:{size:9,italic:true,color:'667085',wrap:true}}:null),
+    headers.map(h=>({v:h, style:HEAD_DARK}))
+  ];
+  const negStyle = {color:'C00000', align:'right', format:NUMFMT_MONEY};
+  const numStyle = {align:'right', format:NUMFMT_MONEY};
+  for (const row of rows){
+    rowsOut.push(row.map((v,c) => {
+      if (c >= 3 && c <= 8) {
+        const n = round2(v);
+        return {v:n, style: n < 0 ? negStyle : numStyle};
+      }
+      return {v, style:{align: c===0?'left':'center', border:THIN_BORDER}};
+    }));
+  }
+  const totals = ['合计','',''];
+  for (let c=3;c<=8;c++) totals.push(round2(rows.reduce((a,r)=>a+r[c],0)));
+  totals.push('');
+  rowsOut.push(totals.map((v,c)=>({v, style: c>=3&&c<=8 ? {bold:true,align:'right',format:NUMFMT_MONEY,fill:'E8EFF7',border:THIN_BORDER} : {bold:true,align:'center',fill:'E8EFF7',border:THIN_BORDER}})));
+  return {
+    name:'未开票'+word, rows:rowsOut, showGridLines:false, freeze:{rows:3},
+    merges:['A1:J1','A2:J2'], filter:'A3:J'+(rows.length+3),
+    columns:widthsObj([36,16,9,18,20,16,18,20,22,24]),
+    rowHeights:{1:26,2:30,3:32}
+  };
+}
+function buildVoucherSheetAccrual(summaryRev, summaryCost){
+  const rows = [VOUCHER_HEADERS.map(h=>({v:h,style:HEAD_DARK}))];
+  const balance = new Map(), yellow = [];
+  const emit = (seq, memo, accCode, accName, debit, credit, cust, supp, orig, cur) => {
+    const r = rows.length + 1;
+    let rate = null;
+    if (Math.abs(num(orig)) > 1e-9) {
+      const amt = num(debit) !== 0 ? num(debit) : num(credit);
+      rate = roundN(amt / num(orig), 4);
+      if (rate < 0) rate = null;
+    }
+    const vals = [null,'转',null,0,seq,memo,accCode,accName,debit,credit,cust,supp,null,null,null,null,null,null,null,null,null,null,orig,cur,rate];
+    const baseCell = {align:'center', border:THIN_BORDER};
+    const yellowAll = rate == null;
+    rows.push(vals.map((v,c) => {
+      let st = {...baseCell};
+      if (c === 24) { st = {...st, align:'right', format:'0.0000'}; }
+      else if ([8,9,22].includes(c)) { st = {...st, align:'right', format:NUMFMT_MONEY}; }
+      if (yellowAll || [0,2,5].includes(c)) st.fill = 'FFFF00';
+      return v == null && !st.fill ? null : {v, style:st};
+    }));
+    if (yellowAll) yellow.push(r);
+  };
+  const process = (list, word, isRev) => {
+    const groups = new Map();
+    for (const row of list) {
+      if (Math.abs(row[7]) < 1e-9 && Math.abs(row[8]) < 1e-9) continue;
+      const cur = row[2];
+      const grp = groups.get(cur) || [];
+      grp.push(row); groups.set(cur, grp);
+    }
+    for (const [cur, grp] of groups){
+      if (isRev) {
+        grp.forEach((row,i) => emit(i+1, '计提'+word, '112202', '应收账款_外部', row[8], null, row[1], null, row[7], cur));
+        emit(grp.length+1, '计提'+word, '500102', '主营业务收入_未开票收入', null,
+          round2(grp.reduce((a,x)=>a+x[8],0)), null, null, round2(grp.reduce((a,x)=>a+x[7],0)), cur);
+      } else {
+        emit(1, '计提'+word, '540102', '主营业务成本_成本', round2(grp.reduce((a,x)=>a+x[8],0)), null, null, null, round2(grp.reduce((a,x)=>a+x[7],0)), cur);
+        grp.forEach((row,i) => emit(i+2, '计提'+word, '220202', '应付账款_外部', null, row[8], null, row[1], row[7], cur));
+      }
+      const b = balance.get(cur) || [0,0];
+      const s = grp.reduce((a,x)=>a+x[8],0);
+      b[0] += s; b[1] += s; balance.set(cur,b);
+    }
+  };
+  process(summaryRev, '收入', true);
+  process(summaryCost, '成本', false);
+  return {
+    sheet: { name:'凭证导入模板', rows, freeze:{rows:1}, filter:'A1:Y'+rows.length,
+      columns:widthsObj([13,9,10,9,10,16,11,24,16,16,16,16,9,9,9,9,18,18,18,18,9,9,16,8,10]), rowHeights:{1:30} },
+    rows: rows.length - 1, balance, yellow: yellow.length
+  };
+}
+function runAccrual(bytes, opts, log){
+  const wb = xlsxRead(bytes);
+  const wsAr = findSheetByKeys(wb,'应收','明细'), wsAp = findSheetByKeys(wb,'应付','明细');
+  const wsIr = findSheetByKeys(wb,'开票','收入'), wsIc = findSheetByKeys(wb,'开票','成本');
+  const missing = [['应收明细表',wsAr],['应付明细表',wsAp],['开票收入',wsIr],['开票成本',wsIc]].filter(x=>!x[1]).map(x=>x[0]);
+  if (missing.length) throw new Error('缺少源表：' + missing.join('、') + '（当前工作表：' + wb.sheetNames.join('、') + '）');
+  const ar = parseDetailSheet(wsAr), ap = parseDetailSheet(wsAp), ir = parseInvoiceIncomeSheet(wsIr), ic = parseInvoiceCostSheet(wsIc);
+  const objRev = new Map(), objCost = new Map();
+  const mergeObj = (target, src) => { for (const [code,set] of src) { if(!target.has(code)) target.set(code,new Set()); for (const o of set) target.get(code).add(o); } };
+  mergeObj(objRev, ar.objByCode); mergeObj(objRev, ir.objByCode);
+  mergeObj(objCost, ap.objByCode); mergeObj(objCost, ic.objByCode);
+  let period = norm(opts.period);
+  if (!period) {
+    for (let r=2;r<=Math.min(wsAr.maxRow,20);r++){
+      const v = cellAt(wsAr,r,1);
+      const m = v == null ? null : String(v).match(/(20\d{2})[-/年](\d{1,2})/);
+      if (m) { period = m[1] + '年' + parseInt(m[2],10) + '月'; break; }
+    }
+  }
+  period = period || '本期';
+  const assemble = (detail, inv, objMap, word) => {
+    const keys = [...new Set([...detail.keys(), ...inv.keys()])].sort((a,b) => a < b ? -1 : a > b ? 1 : 0);
+    return keys.map(k => {
+      const [code, cur] = k.split('\u0001');
+      const t = detail.get(k) || [0,0], i = inv.get(k) || [0,0];
+      const objs = objMap.get(code) ? [...objMap.get(code)].sort().join('；') : '';
+      const note = (inv.has(k) && !detail.has(k)) ? '冲减往期未开票'+word : '';
+      return [objs, code, cur, t[0], t[1], i[0], i[1], t[0]-i[0], t[1]-i[1], note];
+    });
+  };
+  const revRows = assemble(ar.agg, ir.agg, objRev, '收入');
+  const costRows = assemble(ap.agg, ic.agg, objCost, '成本');
+  const s1 = buildSummarySheetAccrual(revRows, '收入', period);
+  const s2 = buildSummarySheetAccrual(costRows, '成本', period);
+  const v = buildVoucherSheetAccrual(revRows, costRows);
+  const tot = (rows, idx) => round2(rows.reduce((a,r)=>a+r[idx],0));
+  log('期间：' + period);
+  log('未开票收入：' + revRows.length + ' 组 | 原币 ' + fmtMoney(tot(revRows,7)) + ' | 折合RMB ' + fmtMoney(tot(revRows,8)));
+  log('未开票成本：' + costRows.length + ' 组 | 原币 ' + fmtMoney(tot(costRows,7)) + ' | 折合RMB ' + fmtMoney(tot(costRows,8)));
+  log('凭证明细行：' + v.rows + ' | 汇率异常整行标黄：' + v.yellow);
+  for (const [cur, b] of [...v.balance].sort()) log('  ' + cur + '：借 ' + fmtMoney(b[0]) + ' / 贷 ' + fmtMoney(b[1]) + ' ' + (Math.abs(b[0]-b[1])<0.01 ? '平衡' : '不平衡!'), Math.abs(b[0]-b[1])<0.01 ? 'g' : 'e');
+  return {
+    spec: { sheets: [s1, s2, v.sheet] },
+    filename: '计提未开票收入成本结果.xlsx',
+    previewSheets: [
+      {name:'未开票收入', headers:s1.rows[2].map(x=>x.v), rows:revRows.map(r=>r.map((x,i)=>i>=3&&i<=8?round2(x):x))},
+      {name:'未开票成本', headers:s2.rows[2].map(x=>x.v), rows:costRows.map(r=>r.map((x,i)=>i>=3&&i<=8?round2(x):x))},
+      {name:'凭证导入模板', headers:VOUCHER_HEADERS, rows:v.sheet.rows.slice(1).map(r=>r.map(c=>c==null?null:c.v))},
+    ],
+    metrics: [
+      {k:'期间', v:period},
+      {k:'未开票收入', v:tot(revRows,8).toLocaleString('zh-CN')},
+      {k:'未开票成本', v:tot(costRows,8).toLocaleString('zh-CN')},
+      {k:'凭证明细行', v:v.rows},
+      {k:'标黄行', v:v.yellow, cls: v.yellow?'warn':'ok'},
+    ],
+    logs: []
+  };
+}
+
+/* ---------- M3 金蝶日记账导入 ---------- */
+const JOURNAL_HEADERS = ['日期','流水号','摘要','账户对方科目','辅助核算','对方户名','对方银行','收入','支出','备注'];
+const JOURNAL_WIDTHS = [13,24,30,16,24,18,18,14,14,40];
+const JOURNAL_COLMAP = {'日记账':'account','日期':'date','摘要':'voucher_no','凭证摘要':'summary','账户对方科目':'counter_account','辅助核算':'assist','收入金额':'income','支出金额':'expense','日记账备注':'remark','账户归属公司':'company','业务类型':'business_type'};
+const JOURNAL_REQUIRED = ['account','date','voucher_no','summary','counter_account','assist','income','expense','remark'];
+function journalToNumber(v){
+  if (v == null || typeof v === 'number') return v;
+  if (typeof v === 'string') {
+    let s = v.trim().replace(/,/g,'').replace(/[¥￥\s]/g,'');
+    if (!s) return null;
+    const neg = s.startsWith('(') && s.endsWith(')');
+    if (neg) s = s.slice(1,-1);
+    const f = parseFloat(s);
+    if (!isNaN(f)) return neg ? -f : f;
+  }
+  return v;
+}
+function journalToDate(v, mode){
+  if (v == null) return null;
+  if (v instanceof Date) return dateISO(v);
+  if (typeof v === 'number') return dateISO(excelSerialToDate(v));
+  if (typeof v === 'string' && v.trim()) return mode === 'text' ? v.trim() : (/^\d{4}-\d{1,2}-\d{1,2}$/.test(v.trim()) ? new Date(v.trim()+'T00:00:00Z') : v.trim());
+  return null;
+}
+function runJournalImport(bytes, opts, log){
+  const wb = xlsxRead(bytes);
+  const sheet = opts.sheet && opts.sheet !== '__auto__' ? wb.sheets[opts.sheet] : wb.sheets[wb.sheetNames[0]];
+  if (!sheet) throw new Error('找不到工作表');
+  const wanted = opts.headerRow || 1;
+  const mapOf = r => {
+    const m = {};
+    for (let c=1;c<=sheet.maxCol;c++){
+      const key = JOURNAL_COLMAP[norm(cellAt(sheet,r,c))];
+      if (key && m[key] == null) m[key] = c;
+    }
+    return m;
+  };
+  const scan = [wanted, ...Array.from({length:10},(_,i)=>i+1).filter(r=>r!==wanted)];
+  let bestRow = wanted, bestMap = {};
+  for (const r of scan){
+    if (r > sheet.maxRow) continue;
+    const m = mapOf(r);
+    if (Object.keys(m).length > Object.keys(bestMap).length) { bestRow = r; bestMap = m; }
+    if (Object.keys(bestMap).length === Object.keys(JOURNAL_COLMAP).length) break;
+  }
+  const missing = JOURNAL_REQUIRED.filter(f=>bestMap[f]==null);
+  if (missing.length) throw new Error('无法在表头定位必要列：' + missing.join('、') + '；识别到的映射：' + JSON.stringify(bestMap));
+  log('源表读取：' + (sheet.maxRow - bestRow) + ' 行；表头行 ' + bestRow + '；列映射 ' + JSON.stringify(bestMap));
+  const records = [];
+  for (let r=bestRow+1;r<=sheet.maxRow;r++){
+    let empty = true;
+    for (let c=1;c<=sheet.maxCol;c++) if (cellAt(sheet,r,c) != null && cellAt(sheet,r,c) !== '') { empty = false; break; }
+    if (empty) continue;
+    const rec = {};
+    for (const [k,c] of Object.entries(bestMap)) rec[k] = cellAt(sheet,r,c);
+    records.push(rec);
+  }
+  const grouped = new Map();
+  for (const rec of records){
+    const company = safeName(norm(rec.company) || '未分配公司', 50);
+    const account = String(norm(rec.account) || '未命名账户');
+    const k = company + '\u0001' + account;
+    if (!grouped.has(k)) grouped.set(k, {company, account, items:[]});
+    grouped.get(k).items.push(rec);
+  }
+  const applyRule = opts.clearRule !== false;
+  const outputs = [];
+  let totalCleared = 0, income = 0, expense = 0;
+  for (const {company, account, items} of grouped.values()){
+    const acctShort = (() => { const i = account.indexOf(']'); const s = i >= 0 ? account.slice(i+1) : account; return safeName(s); })();
+    const rows = [JOURNAL_HEADERS.map(h => ({v:h, style:{bold:true,color:'FFFFFF',fill:'4472C4',align:'center',valign:'center',wrap:true,border:THIN_BORDER}}))];
+    let cleared = 0, inc = 0, exp = 0;
+    for (const item of items){
+      const bt = norm(item.business_type), counter = norm(item.counter_account), assist = norm(item.assist);
+      let outCounter = counter, outAssist = assist;
+      if (applyRule && (bt === '客户' || bt === '供应商')) {
+        if (typeof assist !== 'string' || !assist.includes(bt)) { outCounter = null; outAssist = null; cleared++; }
+      }
+      const i = journalToNumber(item.income), e = journalToNumber(item.expense);
+      inc += num(i); exp += num(e);
+      const dt = journalToDate(item.date, opts.dateMode);
+      const vals = [dt, item.voucher_no, item.summary, outCounter, outAssist, null, null, i, e, item.remark];
+      const dateStyle = opts.dateMode === 'date' ? {format:'yyyy-mm-dd',align:'center',border:THIN_BORDER} : {format:'@',align:'center',border:THIN_BORDER};
+      rows.push(vals.map((v,c) => ({
+        v, style: c===0 ? dateStyle : {font:{}, border:THIN_BORDER, align:[1,2,4,9].includes(c)?'left':'center', wrap:[2,4,9].includes(c), ...([7,8].includes(c)?{format:'#,##0.00'}:{})}
+      })));
+    }
+    totalCleared += cleared; income += inc; expense += exp;
+    const bytesOut = xlsxWrite({ sheets:[{ name:acctShort, rows, freeze:{rows:1}, columns:widthsObj(JOURNAL_WIDTHS),
+      filter: rows.length >= 11 ? 'A1:J'+rows.length : undefined, rowHeights:{1:24} }] });
+    outputs.push({ company, account:acctShort, filename:acctShort + '.xlsx', rows:items.length,
+      income:round2(inc), expense:round2(exp), cleared, bytes:bytesOut,
+      previewRows: rows.slice(1).map(r => r.map(c => c.v)) });
+    log('  ' + company + '/' + acctShort + '：' + items.length + ' 行，收入 ' + fmtMoney(inc) + '，支出 ' + fmtMoney(exp) + '，清空 ' + cleared);
+  }
+  log('生成完成：' + outputs.length + ' 个工作簿，共 ' + records.length + ' 行，清空规则命中 ' + totalCleared + ' 行');
+  const zipEntries = outputs.map(o => [o.company + '/' + o.filename, o.bytes]);
+  return {
+    spec: null, multi: outputs, zipName: '日记账导入模板.zip', zipEntries,
+    previewSheets: outputs.slice(0,4).map(o => ({name:o.company+'/'+o.account, headers:JOURNAL_HEADERS, rows:o.previewRows})),
+    metrics: [
+      {k:'工作簿数', v:outputs.length},
+      {k:'总行数', v:records.length},
+      {k:'收入合计', v:fmtMoney(income)},
+      {k:'支出合计', v:fmtMoney(expense)},
+      {k:'清空行数', v:totalCleared, cls: totalCleared?'warn':'ok'},
+    ],
+    logs: []
+  };
+}
+
+/* ---------- M4 流水凭证导入_kiki ---------- */
+const KIKI_HEADERS = ['日期','凭证字','凭证号','附件数','分录序号','摘要','科目代码','科目名称','借方金额','贷方金额','客户','供应商','职员','项目','部门','存货','自定义辅助核算1','自定义辅助核算2','自定义辅助核算3','自定义辅助核算4','数量','单价','原币金额','币别','汇率'];
+const KIKI_BANK_MAP = [
+  ['深圳佳友','[RMB银行日记账]向西路RMB','100201','银行存款_中国银行向西路RMB 769274959082',true],
+  ['深圳佳友','[RMB银行日记账]向西路USD','100202','银行存款_中国银行向西路USD 753674952424',true],
+  ['深圳佳友','[RMB银行日记账]佳友农业银行RMB','100203','银行存款_农业银行RMB 41-007100040043482',true],
+  ['深圳佳友','2026年之前已注销','100204','银行存款_中国银行向西路定期 757579009456',false],
+  ['深圳佳友','2026年之前已注销2','100205','银行存款_宁波银行深圳分行RMB 730501220000421213',false],
+  ['深圳佳友','[RMB银行日记账]中信银行RMB','100206','银行存款_中信银行RMB 8110301013700612358',true],
+  ['深圳佳友','[USD银行日记账]WCA USD','100207','银行存款_WCA',true],
+  ['深圳佳友','[USD银行日记账]PAYPAL USD','100208','银行存款_PAYPAL',true],
+  ['深圳佳友','[JPY银行日记账]向西路JPY','100209','银行存款_中国银行向西路JPY 757579546284',true],
+  ['深圳佳友','[RMB银行日记账]佳友招行RMB','100210','银行存款_招商银行RMB 755942415810001',true],
+  ['深圳佳友','[RMB银行日记账]佳友招行USD','100211','银行存款_招商银行USD 755942415832001',true],
+  ['深圳佳友','[RMB银行日记账]佳友农业银行9176 RMB','100212','银行存款_农业银行RMB 41-007000040049176',true],
+  ['深圳佳友','[RMB银行日记账]佳友招行HKD','100213','银行存款_招商银行HKD 755942415832001',true],
+  ['北极燕鸥','[RMB银行日记账]北极燕鸥中行RMB','100201','银行存款_中国银行的深圳向西支行 767975522531',true],
+  ['北极燕鸥','[RMB银行日记账]北极燕鸥中行USD','100202','银行存款_中国银行向西路USD 775775515917',true],
+  ['佳希亚','[RMB银行日记账]中国银行向西路）佳希亚RMB','100201','银行存款_向西路RMB758876469596',true],
+  ['佳希亚','[RMB银行日记账]中国银行向西路）佳希亚USD','100202','银行存款_向西路USD741947643571',true],
+  ['佳希亚','[RMB银行日记账]平安银行（佳希亚原卓业）RMB','100203','银行存款_平安银行1101481428108',true],
+  ['佳希亚','[RMB银行日记账]平安银行(佳希亚原卓业RMB','100203','银行存款_平安银行1101481428108',true],
+];
+const KIKI_BANK_KEY = new Map(KIKI_BANK_MAP.map(x => [x[0]+'\u0001'+x[1], {code:x[2],name:x[3],active:x[4]}]));
+const KIKI_ALIASES = {
+  '日记账':['日记账','银行账户','账户'], '日期':['日期','交易日期','记账日期'], '摘要':['摘要','对方户名','对方单位','交易摘要'],
+  '支出金额':['支出金额','付款金额','借方发生额','支出','付款'], '账户归属公司':['账户归属公司','归属公司','公司名称'],
+  '业务类型':['业务类型'], '凭证号':['凭证号','凭证字号'], '凭证摘要':['凭证摘要'],
+  '辅助核算':['辅助核算','供应商编码','供应商代码','供应商'], '缺票人':['缺票人','缺票','是否缺票'], '汇率':['汇率']
+};
+function kikiResolveCols(header){
+  const names = header.map(h => norm(h));
+  const res = {};
+  for (const [canonical, aliases] of Object.entries(KIKI_ALIASES)){
+    let found = aliases.find(a => names.includes(a));
+    if (!found) for (const a of aliases) { found = names.find(n => n && n.includes(a)); if (found) break; }
+    if (!found && canonical !== '缺票人') throw new Error('缺少必要列「' + canonical + '」；可用列：' + names.filter(Boolean).join('、'));
+    res[canonical] = found ? names.indexOf(found) : null;
+  }
+  return res;
+}
+function kikiParseDate(v){
+  if (v instanceof Date) return v;
+  const s = norm(v);
+  const m = s.match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?/);
+  if (m) return new Date(Date.UTC(+m[1], +m[2]-1, +m[3]));
+  return s;
+}
+function kikiCurrency(journal, rate){
+  const u = String(journal||'').toUpperCase();
+  for (const t of ['USD','JPY','HKD']) if (u.includes(t)) return t;
+  return 'RMB';
+}
+function runVoucherKiki(bytes, opts, log){
+  const wb = xlsxRead(bytes);
+  const ws = wb.sheets[wb.sheetNames[0]];
+  const header = [];
+  for (let c=1;c<=ws.maxCol;c++) header.push(cellAt(ws,1,c));
+  const cols = kikiResolveCols(header);
+  const records = [];
+  for (let r=2;r<=ws.maxRow;r++){
+    const row = []; for (let c=1;c<=ws.maxCol;c++) row.push(cellAt(ws,r,c));
+    if (row.some(v => v != null && v !== '')) records.push({r, row});
+  }
+  const seq = new Map(), out = [], pending = [], usedKeys = new Set();
+  let supplierShort = 0, skipped = 0;
+  for (const {r, row} of records){
+    const voucherRaw = row[cols['凭证号']];
+    if (voucherRaw == null || norm(voucherRaw) === '') { skipped++; continue; }
+    const journal = norm(row[cols['日记账']]), company = norm(row[cols['账户归属公司']]);
+    const k = company + '\u0001' + journal;
+    const bank = KIKI_BANK_KEY.get(k);
+    if (!bank) throw new Error('第 ' + r + ' 行账户未配置映射：公司=' + company + '，日记账=' + journal);
+    if (!bank.active) throw new Error('第 ' + r + ' 行使用了已注销账户：' + journal);
+    usedKeys.add(k);
+    const biz = norm(row[cols['业务类型']]);
+    const rawVal = row[cols['支出金额']];
+    if (rawVal == null || rawVal === '') throw new Error('第 ' + r + ' 行支出金额为空');
+    const raw = round2(num(rawVal));
+    const rateVal = row[cols['汇率']];
+    const rate = (rateVal != null && rateVal !== '') ? num(rateVal) : 1;
+    const local = round2(raw * rate);
+    const currency = kikiCurrency(journal, rate);
+    const vm = String(voucherRaw).trim().match(/^(\D*)(\d+)$/);
+    const word = vm ? (vm[1] || '记') : '记', vno = vm ? parseInt(vm[2],10) : r-1;
+    const voucher = word + vno;
+    const vSummary = norm(row[cols['凭证摘要']]) || norm(row[cols['摘要']]);
+    const detail = norm(row[cols['摘要']]);
+    let supp = norm(row[cols['辅助核算']]);
+    if (supp.startsWith('供应商-')) supp = supp.slice(4);
+    const miss = cols['缺票人'] != null ? row[cols['缺票人']] : null;
+    const hasMissing = miss != null && !['', 'nan'].includes(norm(miss));
+    const txnDate = kikiParseDate(row[cols['日期']]);
+    const emit = (desc, accCode, accName, debit, credit, warn, aux, orig, cur, fx) => {
+      seq.set(voucher, (seq.get(voucher)||0)+1);
+      const vals = [txnDate, word, vno, 0, seq.get(voucher), desc, accCode, accName,
+        debit != null ? round2(debit) : null, credit != null ? round2(credit) : null,
+        null, aux || null, null,null,null,null,null,null,null,null,null,null,
+        round2(orig != null ? orig : raw), cur || currency, fx != null ? fx : rate];
+      const comment = warn ? '借方科目暂记 1001 库存现金（业务类型非供应商/手续费），需人工确认后再导入。' : null;
+      out.push({vals, warn, comment});
+    };
+    if (biz === '供应商') {
+      emit(vSummary, '220202', '应付账款_外部', local, null, false, supp);
+      emit(vSummary, bank.code, bank.name, null, local);
+      if (hasMissing) supplierShort++;
+      else {
+        emit('确认成本'+detail, '540101', '主营业务成本_开票成本', local, null);
+        emit('确认成本'+detail, '220202', '应付账款_外部', null, local, false, supp);
+      }
+      if (!supp) pending.push([pending.length+1, voucher, txnDate, detail, raw, currency, rate, local, '供应商辅助核算编码缺失，需补充后导入']);
+    } else if (biz === '手续费') {
+      emit(vSummary, '560303', '财务费用_手续费', local, null, false, null, local, 'RMB', 1);
+      emit(vSummary, bank.code, bank.name, null, local);
+    } else {
+      emit(vSummary, '1001', '库存现金', local, null, true);
+      emit(vSummary, bank.code, bank.name, null, local, true);
+      pending.push([pending.length+1, voucher, txnDate, detail, raw, currency, rate, local, '业务类型为“'+biz+'”，借方科目暂记 1001 库存现金，需人工确认；整行已标黄']);
+    }
+  }
+  const balances = new Map();
+  for (const {vals} of out){
+    const k = vals[1] + vals[2];
+    const b = balances.get(k) || [0,0];
+    b[0] += num(vals[8]); b[1] += num(vals[9]);
+    if (vals[8] != null && vals[9] != null) throw new Error('同一分录行不可同时有借方和贷方金额');
+    balances.set(k,b);
+  }
+  const unbalanced = [...balances].filter(([,b]) => Math.abs(b[0]-b[1]) > 0.001);
+  if (unbalanced.length) throw new Error('存在借贷不平凭证：' + JSON.stringify(unbalanced));
+  const body = out.map(({vals,warn,comment}) => vals.map((v,c) => {
+    const st = {border:THIN_BORDER, ...(c===0?{format:'yyyy-mm-dd'}:{})};
+    if ([8,9,22].includes(c)) st.format = '0.00';
+    if (c === 24) st.format = '0.00##';
+    if (warn) st.fill = 'FFFF00';
+    return (v == null && !warn) ? null : {v, style:st, ...(c===6&&comment?{comment}:{})};
+  }));
+  const s1 = { name:'凭证导入模板', rows:[KIKI_HEADERS.map(h=>({v:h,style:{bold:true,fill:'D9E1F2',align:'center',valign:'center',border:THIN_BORDER}})), ...body],
+    freeze:{rows:1}, filter:'A1:Y'+(out.length+1), columns:widthsObj([12,8,9,8,10,42,11,46,14,14,14,18,10,10,10,10,18,18,18,18,9,9,14,8,9]) };
+  const s2 = { name:'待确认事项', rows:[['序号','凭证字号','日期','对方单位/摘要','原币金额','币别','汇率','本币金额','说明'].map(h=>({v:h,style:{bold:true,fill:'D9E1F2'}})),
+    ...pending.map(item => item.map((v,c) => ({v, style:{fill:'FFFF00',border:THIN_BORDER, ...(c===2?{format:'yyyy-mm-dd'}:{}), ...([4,7].includes(c)?{format:'0.00'}:{})}})))],
+    freeze:{rows:1}, columns:widthsObj([7,12,12,42,14,8,9,14,46]) };
+  const s3 = { name:'账户映射', rows:[['账户归属公司','日记账','科目代码','科目名称','币别','本次状态'].map(h=>({v:h,style:{bold:true,fill:'D9E1F2'}})),
+    ...KIKI_BANK_MAP.map(([co,jr,code,name,active]) => [co,jr,code,name,kikiCurrency(jr,1), active ? (usedKeys.has(co+'\u0001'+jr)?'本次使用':'未使用') : '已注销'])],
+    freeze:{rows:1}, columns:widthsObj([16,38,12,48,8,14]) };
+  const total = [...balances.values()].reduce((a,b)=>a+b[0],0);
+  log('流水 ' + records.length + ' 笔 -> 分录 ' + out.length + ' 行，凭证 ' + balances.size + ' 张，待确认 ' + pending.length + ' 笔');
+  log('凭证号为空已跳过 ' + skipped + ' 笔；缺票人非空的供应商 ' + supplierShort + ' 笔（仅前两行）');
+  log('借方合计 ' + fmtMoney(total) + ' / 贷方合计 ' + fmtMoney(total) + '，逐凭证平衡', 'g');
+  return {
+    spec:{sheets:[s1,s2,s3]}, filename:'金蝶凭证导入模板_'+(opts.fileName||'银行流水')+'.xlsx',
+    previewSheets:[
+      {name:'凭证导入模板', headers:KIKI_HEADERS, rows:out.map(o=>o.vals), yellowRows:out.map((o,i)=>o.warn?i+1:null).filter(Boolean)},
+      {name:'待确认事项', headers:['序号','凭证字号','日期','对方单位/摘要','原币金额','币别','汇率','本币金额','说明'], rows:pending},
+      {name:'账户映射', headers:['账户归属公司','日记账','科目代码','科目名称','币别','本次状态'], rows:s3.rows.slice(1).map(r=>r.map(c=>c.v))},
+    ],
+    metrics:[
+      {k:'流水笔数', v:records.length}, {k:'凭证张数', v:balances.size},
+      {k:'分录行数', v:out.length}, {k:'借/贷合计', v:fmtMoney(total)},
+      {k:'待确认事项', v:pending.length, cls:pending.length?'warn':'ok'}, {k:'跳过无凭证号', v:skipped},
+    ], logs:[]
+  };
+}
+
+/* ---------- M5 HK-dealings 香港往来 ---------- */
+const HK_COMPANIES = ['深圳佳友','佳希亚','北极燕鸥'];
+const HK_LABEL = {'深圳佳友':'香港佳友','佳希亚':'佳希亚','北极燕鸥':'北极燕鸥'};
+const HK_CUR_ORDER = ['EUR','GBP','HKD','AUD','RMB','USD','CAD'];
+const HK_ALL_CUR = ['RMB','AUD','CAD','EUR','GBP','HKD','JPY','USD'];
+const HK_HEADERS = ['日期','凭证字','凭证号','附件数','分录序号','摘要','科目代码','科目名称','借方金额','贷方金额','客户','供应商','职员','项目','部门','存货','自定义辅助核算类别','自定义辅助核算编码','自定义辅助核算类别1','自定义辅助核算编码1','数量','单价','原币金额','币别','汇率'];
+const HK_STYLES = {
+  th:{bold:true,fill:'C0C0C0',color:'000000',align:'center',valign:'center',wrap:true,border:THIN_BORDER},
+  ydate:{fill:'FFFF00',align:'center',format:'@'},
+  txt:{align:'general',valign:'center'},
+  sum:{align:'general',valign:'center',bold:true},
+  money:{format:'#,##0.00',align:'right'},
+  rate:{format:'0.0000',align:'right'},
+  ptitle:{bold:true,size:14,align:'left'},
+  pnote:{align:'left',wrap:true,color:'595959'},
+  yrate:{fill:'FFFF00',align:'center',format:'0.0000'},
+  warn:{bold:true,size:12,color:'C00000',fill:'FCE4D6'},
+  adj_ydate:{fill:'FCE4D6',color:'C00000',align:'center',format:'@'},
+  adj_txt:{fill:'FCE4D6',color:'C00000',align:'general',valign:'center'},
+  adj_sum:{fill:'FCE4D6',color:'C00000',align:'general',valign:'center',bold:true},
+  adj_money:{fill:'FCE4D6',color:'C00000',format:'#,##0.00',align:'right'},
+  adj_rate:{fill:'FCE4D6',color:'C00000',format:'0.0000',align:'right'},
+};
+function hkParseMixed(subject){
+  const i1 = subject.indexOf('深圳佳友'), i2 = subject.indexOf('佳希亚');
+  if (i1 < 0 || i2 <= i1) return null;
+  const seg1 = subject.slice(i1+4, i2), seg2 = subject.slice(i2+3);
+  const m1 = seg1.match(/\d[\d,]*(?:\.\d+)?/), m2 = seg2.match(/\d[\d,]*(?:\.\d+)?/);
+  if (!m1 || !m2) return null;
+  return {'深圳佳友': parseFloat(m1[0].replace(/,/g,'')), '佳希亚': parseFloat(m2[0].replace(/,/g,''))};
+}
+function hkParseKingdee(raw){
+  const o = norm(raw);
+  if (o.startsWith('客户-')) return {code:o.slice(3), type:'customer', raw:o};
+  if (o.startsWith('供应商-')) return {code:o.slice(4), type:'supplier', raw:o};
+  const code = o.includes('-') ? o.split('-')[1] : o;
+  return {code, type: code.startsWith('GYS')?'supplier':'customer', raw:o};
+}
+function hkParseVoucher(raw){
+  const tail = raw.includes('-') ? raw.split('-')[1] : raw;
+  const m = tail.match(/([^\d]*)(\d+)/);
+  return m ? [m[1], parseInt(m[2],10)] : [tail, null];
+}
+function runHkDealings(bytes, opts, log){
+  const wb = xlsxRead(bytes);
+  let ws = null;
+  if (opts.sheet && opts.sheet !== '__auto__') ws = wb.sheets[opts.sheet];
+  else { for (const n of wb.sheetNames) if (n.includes('香港佳友')) { ws = wb.sheets[n]; break; } if (!ws) ws = wb.sheets[wb.sheetNames[0]]; }
+  if (!ws) throw new Error('找不到源工作表');
+  const cstr = (r,c) => norm(cellAt(ws,r,c));
+  const numOrNone = (r,c) => { const v = cellAt(ws,r,c); return (v == null || v === '') ? null : v; };
+  const ym = new Map();
+  for (let r=2;r<=ws.maxRow;r++){
+    if (!HK_COMPANIES.includes(cstr(r,9))) continue;
+    const d = cellAt(ws,r,2);
+    if (d instanceof Date || typeof d === 'number') {
+      const dt = d instanceof Date ? d : excelSerialToDate(d);
+      const k = dt.getUTCFullYear() + '-' + (dt.getUTCMonth() + 1);
+      ym.set(k, (ym.get(k)||0)+1);
+    } else if (typeof d === 'string') {
+      const m = d.match(/(20\d{2})[-/.年](\d{1,2})/);
+      if (m) { const k = m[1]+'-'+(+m[2]); ym.set(k,(ym.get(k)||0)+1); }
+    }
+  }
+  let period = norm(opts.period);
+  if (!period && ym.size) { const [k] = [...ym].sort((a,b)=>b[1]-a[1])[0]; const [y,m] = k.split('-'); period = y+'年'+(+m)+'月'; }
+  period = period || '本期';
+  const year = (period.match(/20\d{2}/) || ['2026'])[0];
+  log('读取 sheet：' + wb.sheetNames.find(n=>wb.sheets[n]===ws) + '（' + ws.maxRow + ' 行）；判断年月：' + period);
+  const exact = [], mixed = [];
+  for (let r=2;r<=ws.maxRow;r++){
+    const subject = cstr(r,9);
+    const isExact = HK_COMPANIES.includes(subject);
+    const isMixed = !isExact && HK_COMPANIES.filter(n=>subject.includes(n)).length >= 2;
+    if (!isExact && !isMixed) continue;
+    const income = numOrNone(r,4);
+    const direction = income != null ? 'income' : 'expense';
+    const amount = income != null ? income : numOrNone(r,5);
+    const row = {srcRow:r, subject, voucherRaw:cstr(r,14), abstract:cstr(r,16), amount, currency:cstr(r,18), kingdee:hkParseKingdee(cellAt(ws,r,15)), isMixed, direction};
+    (isMixed?mixed:exact).push(row);
+  }
+  log('精确主体行=' + exact.length + '  混合主体行=' + mixed.length);
+  const data = {}; for (const c of HK_COMPANIES) data[c] = {expense:[], income:[]};
+  for (const row of exact){
+    if (!data[row.subject]) continue;
+    data[row.subject][row.direction].push({amount:row.amount, currency:row.currency, abstract:row.abstract, voucherRaw:row.voucherRaw, srcRow:row.srcRow, split:false, kingdee:row.kingdee});
+  }
+  const groups = new Map();
+  for (const row of mixed){
+    const k = [row.subject,row.abstract,row.voucherRaw,row.currency,row.direction].join('\u0001');
+    if (!groups.has(k)) groups.set(k,[]);
+    groups.get(k).push(row);
+  }
+  let unresolved = 0;
+  const unresolvedDetails = [];
+  for (const [k, items] of groups){
+    const [subject, abstract, voucherRaw, currency, direction] = k.split('\u0001');
+    const parsed = hkParseMixed(subject);
+    const rowSum = round2(items.reduce((a,x)=>a+num(x.amount),0));
+    if (!parsed || Math.abs(round2(Object.values(parsed).reduce((a,b)=>a+b,0)) - rowSum) > 0.02) {
+      unresolved++;
+      const rowsTxt = items.map(x=>x.srcRow).join('、');
+      const parsedSum = parsed ? round2(Object.values(parsed).reduce((a,b)=>a+b,0)) : 0;
+      const parsedTxt = parsed ? '文本拆分合计 ' + parsedSum : '无法识别拆分金额';
+      unresolvedDetails.push('第 ' + rowsTxt + ' 行「' + subject + '」流水金额 ' + rowSum + '，但' + parsedTxt + '（差 ' + round2(rowSum - parsedSum) + '）');
+      log('警告：未解析的混合主体组 ' + subject + ' 合计 ' + rowSum + '（源行 ' + rowsTxt + '）', 'w');
+      continue;
+    }
+    for (const [company, amt] of Object.entries(parsed)) {
+      data[company][direction].push({amount:amt, currency, abstract, voucherRaw, srcRow:items[0].srcRow, split:true, kingdee:items[0].kingdee});
+    }
+  }
+  const meta = {};
+  const fbZi = norm(opts.voucherZi), fbHao = norm(opts.voucherHao);
+  const hasFallback = /^\d+$/.test(fbHao);
+  for (const c of HK_COMPANIES){
+    meta[c] = {};
+    for (const dir of ['expense','income']){
+      const vraws = [...new Set(data[c][dir].map(d=>d.voucherRaw).filter(Boolean))].sort();
+      const [zi,hao] = vraws.length ? hkParseVoucher(vraws[0]) : ['转',null];
+      meta[c][dir] = (hao == null && hasFallback) ? {字:fbZi || '转', 号:parseInt(fbHao,10)} : {字:zi, 号:hao};
+    }
+    data[c].expense.sort((a,b)=>a.srcRow-b.srcRow);
+    data[c].income.sort((a,b)=>a.srcRow-b.srcRow);
+  }
+  const warnings = [];
+  const exactRowsWithVoucher = exact.filter(x=>/\d/.test(x.voucherRaw)).length;
+  if (exact.length && exactRowsWithVoucher === 0){
+    if (hasFallback){
+      warnings.push('源表 N 列「凭证号」全空，已按补填值「' + (fbZi || '转') + '-' + parseInt(fbHao,10) + '」生成三份模板；如需与金蝶实际凭证号一致，请核对后导入。');
+      log('源表 N 列凭证号为空，已启用补填凭证号 ' + (fbZi || '转') + '-' + parseInt(fbHao,10), 'w');
+    } else {
+      warnings.push('源表 N 列「凭证号」全空：已解析 ' + exact.length + ' 行主体明细，但缺少凭证号，三份模板均无明细行。请在输入区「凭证号补填」填凭证字（如 转 或 JY-转）与凭证号（如 1）后重新生成；也可先回 Excel 补齐 N 列（格式如 JY-转37）。');
+      log('源表 N 列凭证号为空且未补填 → 无法生成凭证明细', 'e');
+    }
+  }
+  const badCodes = exact.filter(x=>x.kingdee && /#REF|#N\/A|#VALUE|#NAME/i.test(x.kingdee.raw)).length;
+  if (badCodes) warnings.push('金蝶编码列存在 ' + badCodes + ' 个公式错误值（如 #REF!），对应行已按空编码处理，请回源表修复公式后重新上传。');
+  if (unresolvedDetails.length) warnings.push('有 ' + unresolvedDetails.length + ' 组混合主体金额与流水合计不符，已跳过拆分（请人工核对源表）：' + unresolvedDetails.join('；') + '。');
+  const rates = opts.rates || {};
+  const panelCurs = [...HK_ALL_CUR];
+  for (const c of HK_COMPANIES) for (const dir of ['expense','income']) for (const d of data[c][dir]) if (!panelCurs.includes(d.currency)) panelCurs.push(d.currency);
+  const rateRange = "'汇率填写面板'!$A$4:$B$" + (3 + panelCurs.length);
+  const outputs = [];
+  for (const company of HK_COMPANIES){
+    const c = data[company], m = meta[company];
+    const rows = [HK_HEADERS.map(h=>({v:h, style:'th'}))];
+    const mkRow = (r, mm, abstract, code, name, debit, amount, currency, style, kingdee, isAdjust) => {
+      const row = new Array(25).fill(null);
+      const S = s => isAdjust ? 'adj_' + s : s;
+      const rateVal = rates[currency] != null && rates[currency] !== '' ? num(rates[currency]) : '';
+      const amtVal = (rateVal !== '' && amount != null) ? round2(num(amount) * num(rateVal)) : '';
+      row[0] = {v:null, style:S('ydate')};
+      row[1] = {v:mm.字, style:S(style)};
+      row[2] = {v:mm.号, style:S(style)};
+      row[3] = {v:'0', style:S(style)};
+      row[4] = {f:'COUNTIF($C$2:C'+r+',C'+r+')', v:r-1, style:S(style)};
+      row[5] = {v:abstract, style:S(style)};
+      row[6] = {v:code, style:S(style)};
+      row[7] = {v:name, style:S(style)};
+      const moneyStyle = S('money');
+      row[8] = debit ? {f:'IF(OR(Y'+r+'="",W'+r+'=""),"",ROUND(W'+r+'*Y'+r+',2))', v:amtVal, style:moneyStyle} : (isAdjust?{v:null,style:moneyStyle}:null);
+      row[9] = !debit ? {f:'IF(OR(Y'+r+'="",W'+r+'=""),"",ROUND(W'+r+'*Y'+r+',2))', v:amtVal, style:moneyStyle} : (isAdjust?{v:null,style:moneyStyle}:null);
+      let kCell = isAdjust ? {v:null,style:S(style)} : null, lCell = isAdjust ? {v:null,style:S(style)} : null;
+      if (kingdee && kingdee.code) {
+        if (kingdee.type === 'customer') kCell = {v:kingdee.code, style:S(style)};
+        else lCell = {v:kingdee.code, style:S(style)};
+      }
+      row[10] = kCell; row[11] = lCell;
+      for (let i=12;i<=21;i++) row[i] = isAdjust ? {v:null,style:S(style)} : null;
+      row[22] = {v:amount, style:moneyStyle};
+      row[23] = {v:currency, style:S(style)};
+      row[24] = {f:'IFERROR(IF(VLOOKUP(X'+r+','+rateRange+',2,0)=0,"",VLOOKUP(X'+r+','+rateRange+',2,0)),"")', v:rateVal, style:S('rate')};
+      return row;
+    };
+    const emitDir = dir => {
+      const details = c[dir], mm = m[dir];
+      if (mm.号 == null) return;
+      const byCur = new Map();
+      for (const d of details) { const a = byCur.get(d.currency)||[]; a.push(d); byCur.set(d.currency,a); }
+      const curs = HK_CUR_ORDER.filter(x=>byCur.has(x));
+      for (const cur of [...byCur.keys()]) if (!curs.includes(cur)) curs.push(cur);
+      const sumOf = cur => round2((byCur.get(cur)||[]).reduce((a,b)=>a+num(b.amount),0));
+      if (dir === 'expense'){
+        for (const d of details) {
+          const r = rows.length+1, acct = d.kingdee.type==='customer' ? ['112202','应收账款_外部'] : ['220202','应付账款_外部'];
+          rows.push(mkRow(r, mm, d.abstract, acct[0], acct[1], true, d.amount, d.currency, 'txt', d.kingdee, d.split));
+        }
+        for (const cur of curs) {
+          const r = rows.length+1;
+          rows.push(mkRow(r, mm, period+HK_LABEL[company]+'代付'+cur+'明细', '12210302', '其他应收款_往来_BEST PARTNER LOGISTICS (HK) LIMITED', false, sumOf(cur), cur, 'sum', null, false));
+        }
+      } else {
+        for (const cur of curs) {
+          const r = rows.length+1;
+          rows.push(mkRow(r, mm, period+HK_LABEL[company]+'代收'+cur+'明细', '12210302', '其他应收款_往来_BEST PARTNER LOGISTICS (HK) LIMITED', true, sumOf(cur), cur, 'sum', null, false));
+        }
+        for (const d of details) {
+          const r = rows.length+1, acct = d.kingdee.type==='customer' ? ['112202','应收账款_外部'] : ['220202','应付账款_外部'];
+          rows.push(mkRow(r, mm, d.abstract, acct[0], acct[1], false, d.amount, d.currency, 'txt', d.kingdee, d.split));
+        }
+      }
+    };
+    emitDir('expense'); emitDir('income');
+    const adjustCount = [...c.expense, ...c.income].filter(x=>x.split).length;
+    const panel = [
+      [{v:'汇率填写面板 — '+period, style:'ptitle'}, null, null],
+      [{v:'请在黄色单元格手工填写本月汇率；借方/贷方金额 = 原币金额 × 汇率（保留两位小数）', style:'pnote'}, null, null],
+      [{v:'币别', style:'th'}, {v:'汇率', style:'th'}, {v:'备注', style:'th'}],
+      ...panelCurs.map(cur => [{v:cur, style:'txt'}, {v: rates[cur] != null && rates[cur] !== '' ? num(rates[cur]) : null, style:'yrate'}, {v:'手工填写', style:'pnote'}]),
+      [null,null,null],
+      [{v:'共有 '+adjustCount+' 行要调整', style:'warn'}, null, {v:'凭证列表中整行标红/橙底纹的行：所属公司主体涉及两个以上公司、已按金额拆分，请人工核对。', style:'pnote'}],
+      [{v:'说明：Sheet「凭证列表#'+year+'年」日期列为文本 yyyy-mm-dd、黄色留空，凭证字/号取流水凭证号“-”后数字，附件数默认 0。', style:'pnote'}, null, null],
+    ];
+    const sheet1 = { name:'凭证列表#'+year+'年', rows: rows.map(r=>r.map(cell => cell && typeof cell==='object' && !Array.isArray(cell) ? {...cell, style:HK_STYLES[cell.style] || cell.style} : {v:cell, style:HK_STYLES.txt})),
+      freeze:{rows:1}, columns:{A:13,B:8,C:8,D:8,E:9,F:52,G:11,H:46,I:14,J:14,W:15,X:8,Y:11} };
+    const sheet2 = { name:'汇率填写面板', rows: panel.map(r=>r.map(cell => cell && typeof cell==='object' ? {...cell, style:HK_STYLES[cell.style] || cell.style} : cell)),
+      columns:{A:16,B:14,C:46} };
+    const bytesOut = xlsxWrite({sheets:[sheet1, sheet2]});
+    outputs.push({company, filename:company+'_凭证导入模板.xlsx', bytes:bytesOut, detailRows:rows.length-1, adjustCount,
+      previewRows: rows.slice(1).slice(0,60).map(r=>r.map(c=>c==null?null:(c.v!==undefined?c.v:'')))});
+    log('  ' + company + '：明细 ' + (rows.length-1) + ' 行，人工调整 ' + adjustCount + ' 行，凭证 ' + (m.expense.号??'-') + '/' + (m.income.号??'-'));
+  }
+  return {
+    spec: null, multi: outputs, zipName: '香港往来_凭证导入模板.zip', zipEntries: outputs.map(o=>[o.filename,o.bytes]),
+    previewSheets: outputs.map(o=>({name:o.company, headers:HK_HEADERS, rows:o.previewRows})),
+    metrics: [
+      {k:'期间', v:period}, {k:'主体工作簿', v:outputs.length},
+      {k:'精确行', v:exact.length}, {k:'混合主体组', v:groups.size},
+      {k:'未解析组', v:unresolved, cls:unresolved?'warn':'ok'},
+    ], warnings, logs:[]
+  };
+}
+
+/* === UI === */
+const FEATURES = [
+  { id:'detail', num:'01', title:'收入成本数据整理', desc:'沃行 / 新智慧 → 应收明细表 + 应付明细表',
+    accept:'.xlsx,.xlsm', hint:'支持 .xlsx / .xlsm；自动识别系统类型（沃行 13 列 / 新智慧 11 列）',
+    opts:[
+      {key:'system', label:'系统类型', type:'select', choices:[['__auto__','自动识别（推荐）'],['woxing','沃行'],['zhihui','新智慧']]},
+      {key:'sheet', label:'指定源工作表', type:'sheetSelect', placeholder:'自动扫描全部工作表'}
+    ],
+    rules:['沃行：仅保留「归属公司」为空或「深圳佳友」；是否应收=是 → 应收表，否 → 应付表；输出严格 13 列。','新智慧：无公司筛选；收付类型=应收/应付分流，用户/供应商二选一，币种按映射表翻译（人民币→RMB、美金→USD 等）；输出严格 11 列。','表头在前 12 行自动定位；输出 = 原工作簿副本 + 新增/覆盖「应收明细表」「应付明细表」。','下游提示：本模板 J 列是「是否完全核销」，喂给计提技能前需按结算对象补「金蝶编码」列。'],
+    run:runIncomeCostDetail },
+  { id:'accrual', num:'02', title:'收入成本计提', desc:'四表汇总未开票收入/成本 + 25 列凭证模板',
+    accept:'.xlsx,.xlsm', hint:'工作簿需含「应收明细表 / 开票收入 / 应付明细表 / 开票成本」四张源表',
+    opts:[{key:'period', label:'期间标签', type:'text', placeholder:'留空自动从数据推断，如 2026年11月'}],
+    rules:['未开票 = 总金额 − 开票金额（开票含在总额中，全额扣减）；原币与折合 RMB 分别相减。','分组维度 = 金蝶编码 + 币种；开票表有、计提明细表无的编码+币种，说明列标「冲减往期未开票收入/成本」。','凭证按币种一张：收入 借112202（客户=金蝶编码）/ 贷500102；成本 借540102 / 贷220202（供应商=金蝶编码）。','借贷金额用折合 RMB，汇率 = 金额 ÷ 原币保留 4 位；原币为 0 或汇率为负整行标黄；双零行不生成凭证。'],
+    run:runAccrual },
+  { id:'journal', num:'03', title:'金蝶日记账模板', desc:'银行流水 → 按公司/账户拆分多个工作簿',
+    accept:'.xlsx,.xlsm', hint:'源表需含 日记账 / 日期 / 摘要 / 凭证摘要 / 账户对方科目 / 辅助核算 / 收入金额 / 支出金额 / 日记账备注',
+    opts:[
+      {key:'sheet', label:'指定源工作表', type:'sheetSelect', placeholder:'默认第一个工作表'},
+      {key:'dateMode', label:'日期写法', type:'select', choices:[['text','文本 yyyy-mm-dd（默认）'],['date','Excel 日期类型']]},
+      {key:'clearRule', label:'应用客户/供应商辅助核算清空规则', type:'check', def:true}
+    ],
+    rules:['固定 10 列：日期 / 流水号 / 摘要 / 账户对方科目 / 辅助核算 / 对方户名 / 对方银行 / 收入 / 支出 / 备注；后两列留空。','按「账户归属公司」建子文件夹，按「日记账」账户建独立工作簿；账户名去掉 [RMB银行日记账] 前缀并清洗非法字符。','公式列取缓存显示值；业务类型=客户/供应商时，辅助核算须含本类型关键词，否则清空「账户对方科目」与「辅助核算」两列。','输出打包为一个 ZIP（内含各公司子文件夹及账户工作簿），也可单独下载。'],
+    run:runJournalImport },
+  { id:'kiki', num:'04', title:'流水凭证模板', desc:'银行流水 → 金蝶 25 列凭证导入',
+    accept:'.xlsx,.xlsm', hint:'凭证号为空的流水自动跳过；账户需命中内置 19 条公司+日记账映射',
+    opts:[],
+    rules:['供应商（缺票人为空）生成 4 行：借220202 / 贷银行 / 借540101确认成本 / 贷220202；缺票人非空仅前 2 行。','手续费生成 2 行：借560303（币别固定 RMB、原币取本币金额、汇率 1）/ 贷银行。','其余业务类型：借 1001 库存现金 + 贷银行，整行标黄并在借方科目附待确认批注。','输出 3 表：凭证导入模板 / 待确认事项 / 账户映射；逐凭证借贷平衡校验不通过即停止交付。'],
+    run:runVoucherKiki },
+  { id:'hk', num:'05', title:'香港往来模板', desc:'香港佳友流水 → 深圳佳友/佳希亚/北极燕鸥三份凭证',
+    accept:'.xlsx,.xlsm', hint:'自动找含「香港佳友」的工作表；B列日期 / I列主体 / N列凭证号 / O列金蝶编码 / P列摘要2 / R列币种；若 N 列凭证号为空，请用下方「凭证号补填」',
+    opts:[
+      {key:'sheet', label:'指定源工作表', type:'sheetSelect', placeholder:'自动匹配含「香港佳友」的工作表'},
+      {key:'period', label:'期间覆盖', type:'text', placeholder:'默认从流水 B 列日期众数判断，如 2026年12月'},
+      {key:'voucher', label:'凭证号补填（仅当源表 N 列凭证号为空时生效）', type:'voucher'}
+    ],
+    rules:['仅处理主体精确等于三家公司的行；主体含两家公司名且金额可核对（容差 0.02）时按金额拆分，拆分行整行橙红底纹并计入面板「共有 N 行要调整」。','明细行科目由金蝶编码类型决定：客户/KH → 112202 填 K 列，供应商/GYS → 220202 填 L 列；对方科目 12210302 按币种汇总。','每主体含「凭证列表#<年>年」与「汇率填写面板」两表；日期列文本留空+黄色底纹；Y 列 VLOOKUP 汇率面板、I/J 列 ROUND(W*Y,2)、E 列 COUNTIF 分录序号。','原流程依赖本机 editor_sdk 计算引擎，本页已用纯 JS XLSX 写入器完全替代，无需本机服务；汇率留空时由 Excel 打开后填写并自动重算。'],
+    run:runHkDealings },
+];
+const STATE = { current:'detail', file:null, fileName:'', sheetNames:[], lastResult:null, lastLog:[] };
+
+function renderNav(){
+  $('#nav').innerHTML = FEATURES.map(f =>
+    '<button class="nav-item' + (f.id===STATE.current?' active':'') + '" data-id="'+f.id+'">' +
+    '<span class="nav-num">'+f.num+'</span><span class="nav-body">' +
+    '<div class="nav-title">'+esc(f.title)+'</div><div class="nav-desc">'+esc(f.desc)+'</div>' +
+    '</span></button>').join('');
+  $$('#nav .nav-item').forEach(b => b.onclick = () => selectFeature(b.dataset.id));
+}
+function fieldHtml(o){
+  const id = 'opt_'+o.key;
+  if (o.type === 'select') return '<div class="field"><label for="'+id+'">'+esc(o.label)+'</label><select id="'+id+'" data-opt="'+o.key+'">' +
+    o.choices.map(c => '<option value="'+esc(c[0])+'">'+esc(c[1])+'</option>').join('') + '</select></div>';
+  if (o.type === 'text') return '<div class="field"><label for="'+id+'">'+esc(o.label)+'</label><input id="'+id+'" data-opt="'+o.key+'" type="text" placeholder="'+esc(o.placeholder||'')+'"></div>';
+  if (o.type === 'check') return '<label class="check"><input id="'+id+'" data-opt="'+o.key+'" type="checkbox"'+(o.def?' checked':'')+'> '+esc(o.label)+'</label>';
+  if (o.type === 'textarea') return '<div class="field"><label for="'+id+'">'+esc(o.label)+'</label><textarea id="'+id+'" data-opt="'+o.key+'" rows="3" placeholder="'+esc(o.placeholder||'')+'"></textarea></div>';
+  if (o.type === 'sheetSelect') return '<div class="field"><label for="'+id+'">'+esc(o.label)+'</label><select id="'+id+'" data-opt="'+o.key+'"><option value="__auto__">'+esc(o.placeholder||'自动选择')+'</option>' +
+    STATE.sheetNames.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('') + '</select></div>';
+  if (o.type === 'voucher') return '<div class="field"><label>'+esc(o.label)+'</label><div class="voucher-row">' +
+    '<input type="text" data-opt="voucherZi" placeholder="凭证字，如 转 / JY-转" />' +
+    '<input type="text" data-opt="voucherHao" placeholder="凭证号，如 1" /></div>' +
+    '<p class="field-note">源表 N 列已填凭证号时本项自动忽略；留空且 N 列为空则无法生成凭证明细。</p></div>';
+  return '';
+}
+function readOpts(){
+  const f = FEATURES.find(x=>x.id===STATE.current), o = {};
+  $$('#inputCard [data-opt]').forEach(el => {
+    if (el.type === 'checkbox') o[el.dataset.opt] = el.checked;
+    else o[el.dataset.opt] = el.value;
+  });
+  return o;
+}
+function selectFeature(id){
+  STATE.current = id; STATE.file = null; STATE.fileName = ''; STATE.sheetNames = [];
+  $('#resultCard').classList.add('hidden');
+  renderNav(); renderInput();
+}
+function renderInput(){
+  const f = FEATURES.find(x=>x.id===STATE.current);
+  $('#inputCard').innerHTML =
+    '<div class="card-h"><h3><span class="bar"></span>'+esc(f.num+' · '+f.title)+'</h3></div>' +
+    '<div class="drop" id="drop"><div class="drop-icon">↑</div><b>点击选择文件，或拖拽到此处</b>' +
+    '<small>'+esc(f.hint)+'</small>' +
+    '<input type="file" id="fileInput" accept="'+esc(f.accept)+'">' +
+    '</div><div id="fileChip"></div>' +
+    '<div class="opts">' + f.opts.map(fieldHtml).join('') + '</div>' +
+    '<div class="form-actions"><button class="btn primary" id="btnRun">开始生成</button>' +
+    '<span style="font-size:12px;color:var(--muted)" id="runStatus"></span></div>' +
+    '<details class="rules"><summary>查看业务口径与处理规则</summary><div class="rule-body"><ul>' + f.rules.map(r=>'<li>'+esc(r)+'</li>').join('') + '</ul></div></details>';
+  const drop = $('#drop'), fi = $('#fileInput');
+  drop.onclick = e => { if (e.target !== fi) fi.click(); };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); };
+  fi.onchange = () => handleFiles(fi.files);
+  $('#btnRun').onclick = doRun;
+  updateFileChip();
+}
+function updateFileChip(){
+  const el = $('#fileChip'); if (!el) return;
+  el.innerHTML = STATE.file ? '<span class="file-chip">已载入：'+esc(STATE.fileName)+' <button id="btnUnfile">×</button></span>' : '';
+  if ($('#btnUnfile')) $('#btnUnfile').onclick = () => { STATE.file = null; STATE.fileName = ''; STATE.sheetNames = []; updateFileChip(); refreshSheetSelects(); };
+}
+function refreshSheetSelects(){
+  $$('#inputCard select[data-opt="sheet"]').forEach(sel => {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="__auto__">自动选择</option>' + STATE.sheetNames.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+    if (STATE.sheetNames.includes(cur)) sel.value = cur;
+  });
+}
+async function handleFiles(fileList){
+  const file = fileList[0]; if (!file) return;
+  STATE.file = new Uint8Array(await file.arrayBuffer());
+  STATE.fileName = file.name;
+  if (/\.(xlsx|xlsm)$/i.test(file.name)) {
+    try { STATE.sheetNames = xlsxRead(STATE.file).sheetNames; STATE.fileError = ''; }
+    catch (e) {
+      STATE.sheetNames = [];
+      STATE.fileError = e?.message || String(e);
+      const st = $('#runStatus');
+      if (st) { st.textContent = '文件读取异常：' + STATE.fileError.slice(0, 90); st.style.color = 'var(--danger)'; }
+    }
+    refreshSheetSelects();
+  }
+  updateFileChip();
+}
+function addLog(list, msg, cls){ list.push({msg, cls}); }
+function renderLog(list){
+  return '<div class="log">' + list.map(x => '<span class="'+(x.cls||'')+'">'+esc(x.msg)+'</span>').join('\n') + '</div>';
+}
+const HIST_KEY = 'kiki-run-history-v1';
+let openHistoryId = null;
+function loadHistory(){
+  try { const a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch { return []; }
+}
+function pushHistory(rec){
+  try {
+    const a = loadHistory();
+    a.unshift(rec);
+    localStorage.setItem(HIST_KEY, JSON.stringify(a.slice(0, 30)));
+  } catch { /* localStorage 不可用时静默降级 */ }
+  pruneHistoryFiles();
+  renderHistory();
+}
+function fmtDur(ms){
+  return ms < 1000 ? (ms/1000).toFixed(2)+'s' : (ms/1000).toFixed(2)+'s';
+}
+function fmtTime(ts){
+  const d = new Date(ts), p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function shortResult(res){
+  if (!res) return '—';
+  const ms = (res.metrics || []).filter(m => m.k !== '主体工作簿').slice(0,3).map(m => m.k+' '+m.v).join(' · ');
+  if (res.multi) {
+    const rows = res.multi.reduce((a,o)=>a+(o.detailRows||0),0);
+    return (ms ? ms + ' · ' : '') + '共 ' + rows + ' 行明细';
+  }
+  return ms || '生成完成';
+}
+function renderHistoryDetail(it){
+  let h = '';
+  if (it.error) h += '<div class="alert err">'+esc(it.error)+'</div>';
+  if (it.warnings?.length) h += it.warnings.map(w => '<div class="alert warn">'+esc(w)+'</div>').join('');
+  if (it.metrics?.length) h += '<div class="metrics">' + it.metrics.map(m =>
+    '<div class="metric"><div class="k">'+esc(m.k)+'</div><div class="v '+(m.cls||'')+'">'+esc(m.v)+'</div></div>').join('') + '</div>';
+  if (it.logs?.length) h += renderLog(it.logs);
+  return h || '<div class="empty">无更多明细</div>';
+}
+function renderHistory(){
+  const items = loadHistory();
+  $('#historyCount').textContent = items.length + ' 条';
+  const el = $('#historyBody');
+  if (!items.length){ el.innerHTML = '<div class="empty">尚无运行记录，选择功能并点击「开始生成」后会在此显示。</div>'; return; }
+  el.innerHTML = '<div class="table-wrap"><table class="history-table"><thead><tr>' +
+    '<th style="width:150px">时间</th><th style="width:130px">功能入口</th><th style="width:210px">输入文件</th><th>关键结果</th><th style="width:85px">状态</th><th style="width:100px">操作</th><th style="width:105px">重新导出</th>' +
+    '</tr></thead><tbody>' + items.map(it => {
+      const ok = it.status === 'success';
+      const hasFile = ok && historyFileKeys.has(String(it.id));
+      const exportCell = hasFile
+        ? '<button class="btn sm" data-export="'+esc(it.id)+'">重新导出</button>'
+        : (ok ? '<span style="font-size:11px;color:var(--muted)" title="该记录为旧版本运行，未缓存生成文件">未缓存</span>' : '<span style="font-size:11px;color:var(--muted)">—</span>');
+      const row = '<tr><td class="run-time">'+esc(fmtTime(it.time))+'<small>用时 '+fmtDur(it.duration)+'</small></td>' +
+        '<td><b>'+esc(it.feature)+'</b></td>' +
+        '<td title="'+esc(it.fileName||'')+'">'+esc(it.fileName||'—')+'</td>' +
+        '<td class="'+(ok?'':'run-result')+'">'+(ok ? esc(it.summary||'—') : '执行失败，可点击「查看报错」')+'</td>' +
+        '<td><span class="run-dot '+(ok?'ok':'err')+'"></span>'+(ok?'成功':'失败')+'</td>' +
+        '<td><button class="btn sm" data-hist="'+esc(it.id)+'">'+(ok?'查看结果':'查看报错')+'</button></td>' +
+        '<td>'+exportCell+'</td></tr>';
+      const detail = openHistoryId === it.id ? '<tr class="hist-detail"><td colspan="7">'+renderHistoryDetail(it)+'</td></tr>' : '';
+      return row + detail;
+    }).join('') + '</tbody></table></div>';
+  $$('#historyBody [data-hist]').forEach(b => b.onclick = () => {
+    openHistoryId = openHistoryId === b.dataset.hist ? null : b.dataset.hist;
+    renderHistory();
+  });
+  $$('#historyBody [data-export]').forEach(b => b.onclick = () => exportHistoryFile(b.dataset.export));
+}
+async function doRun(){
+  const f = FEATURES.find(x=>x.id===STATE.current);
+  const status = $('#runStatus');
+  const t0 = Date.now();
+  if (!STATE.file) { status.textContent = '请先选择输入文件'; status.style.color = 'var(--danger)'; return; }
+  status.textContent = '正在本地计算…'; status.style.color = 'var(--primary)';
+  $('#btnRun').disabled = true;
+  const logs = [];
+  try {
+    const opts = readOpts();
+    opts.fileName = STATE.fileName.replace(/\.(xlsx|xlsm|zip|tar)$/i,'');
+    const res = f.run(STATE.file, opts, m => addLog(logs, m));
+    STATE.lastResult = res; STATE.lastLog = logs;
+    res.logs.forEach(m => addLog(logs, m));
+    status.textContent = '生成完成 · 全部在本机处理'; status.style.color = 'var(--ok)';
+    renderResult(res, logs, f);
+    const rec = { id: String(Date.now()), time: Date.now(), duration: Date.now()-t0, featureId: f.id,
+      feature: f.title, fileName: STATE.fileName, status: 'success', summary: shortResult(res),
+      metrics: res.metrics || [], warnings: res.warnings || [], logs: logs.slice(-80) };
+    pushHistory(rec);
+    try {
+      const payload = res.spec ? xlsxWrite(res.spec) : (res.zipEntries ? zipWrite(res.zipEntries) : null);
+      const fname = res.spec ? res.filename : (res.zipEntries ? res.zipName : null);
+      if (payload && fname) await saveHistoryFile(rec.id, payload, fname);
+    } catch { /* 历史文件保存失败不影响主流程 */ }
+    if ($('#stageEnable')?.checked) stageSave(f, res);
+  } catch (e) {
+    const msg = e?.message || String(e);
+    status.textContent = '生成失败：' + msg.slice(0, 80); status.style.color = 'var(--danger)';
+    addLog(logs, '错误：' + msg, 'e');
+    $('#resultCard').classList.remove('hidden');
+    $('#resultMeta').textContent = '失败';
+    $('#resultBody').innerHTML = '<div class="alert err">'+esc(msg)+'</div>' + renderLog(logs);
+    pushHistory({ id: String(Date.now()), time: Date.now(), duration: Date.now()-t0, featureId: f.id,
+      feature: f.title, fileName: STATE.fileName, status: 'error', error: msg, logs: logs.slice(-80) });
+    $('#resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } finally { $('#btnRun').disabled = false; }
+}
+function renderResult(res, logs, f){
+  $('#resultCard').classList.remove('hidden');
+  $('#resultMeta').textContent = res.filename || (res.zipName ? '多工作簿 ZIP' : '完成');
+  let html = '';
+  if (res.warnings?.length) html += res.warnings.map(w => '<div class="alert warn">'+esc(w)+'</div>').join('');
+  if (res.metrics?.length) html += '<div class="metrics">' + res.metrics.map(m =>
+    '<div class="metric"><div class="k">'+esc(m.k)+'</div><div class="v '+(m.cls||'')+'">'+esc(m.v)+'</div></div>').join('') + '</div>';
+  html += '<div class="downloads">';
+  if (res.spec) html += '<button class="btn primary" id="btnDlMain">下载 '+esc(res.filename)+'</button>' +
+    '<button class="btn" id="btnDlCsv">下载当前表 CSV</button>';
+  if (res.multi) {
+    html += '<button class="btn primary" id="btnDlZip">打包下载 ZIP（'+res.multi.length+' 个文件）</button>';
+    res.multi.forEach((o,i) => html += '<button class="btn sm" data-multi="'+i+'">'+esc(o.company?o.company+'/':'')+esc(o.filename)+'</button>');
+  }
+  html += '</div>';
+  if (res.previewSheets?.length){
+    html += '<div class="tabs" style="margin-top:16px">' + res.previewSheets.map((s,i) =>
+      '<button class="tab'+(i===0?' active':'')+'" data-tab="'+i+'">'+esc(s.name)+' ('+s.rows.length+')</button>').join('') + '</div>';
+    html += '<div class="table-wrap" id="previewTable"></div>';
+  }
+  html += renderLog(logs);
+  $('#resultBody').innerHTML = html;
+  if ($('#btnDlMain')) $('#btnDlMain').onclick = () => saveBlob(xlsxBlob(res.spec), res.filename);
+  if ($('#btnDlCsv')) $('#btnDlCsv').onclick = () => saveBlob(new Blob([sheetToCSV({rows:[res.previewSheets[0].headers, ...res.previewSheets[0].rows]})], {type:'text/csv;charset=utf-8'}), res.filename.replace(/\.xlsx$/,'')+'_'+res.previewSheets[0].name+'.csv');
+  if ($('#btnDlZip')) $('#btnDlZip').onclick = () => saveBlob(zipBlob(res.zipEntries), res.zipName);
+  $$('#resultBody [data-multi]').forEach(b => b.onclick = () => {
+    const o = res.multi[+b.dataset.multi];
+    saveBlob(new Blob([o.bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), o.filename);
+  });
+  const showTab = i => {
+    $$('#resultBody .tab').forEach((t,k)=>t.classList.toggle('active',k===i));
+    const s = res.previewSheets[i];
+    const red = new Set(s.redRows||[]), yellow = new Set(s.yellowRows||[]), orange = new Set(s.orangeRows||[]);
+    const max = Math.min(s.rows.length, 200);
+    let t = '<table><thead><tr>' + s.headers.map(h=>'<th>'+esc(h)+'</th>').join('') + '</tr></thead><tbody>';
+    for (let r=0;r<max;r++){
+      const cls = red.has(r+1)?'red':orange.has(r+1)?'orange':yellow.has(r+1)?'yellow':'';
+      t += '<tr class="'+cls+'">' + s.headers.map((_,c) => {
+        const v = s.rows[r]?.[c];
+        const isNum = typeof v === 'number';
+        return '<td class="'+(isNum?'num':'')+(isNum&&v<0?' neg':'')+'">'+esc(v instanceof Date ? dateISO(v) : (v==null?'':v))+'</td>';
+      }).join('') + '</tr>';
+    }
+    t += '</tbody></table>' + (s.rows.length>max ? '<div class="empty">仅预览前 200 行，下载后可见全部 '+s.rows.length+' 行</div>' : (s.rows.length?'':'<div class="empty">无数据行</div>'));
+    $('#previewTable').innerHTML = t;
+  };
+  $$('#resultBody .tab').forEach((t,i)=>t.onclick=()=>showTab(i));
+  if (res.previewSheets?.length) showTab(0);
+}
+
+/* ---- 可选本机暂存 + 历史文件（IndexedDB，失败自动降级） ---- */
+let db = null;
+let historyFileKeys = new Set();
+function openDB(){
+  return new Promise((resolve,reject) => {
+    if (!window.indexedDB) return reject(new Error('no idb'));
+    const req = indexedDB.open('fin-toolbox-stage', 2);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains('results')) d.createObjectStore('results', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('historyFiles')) d.createObjectStore('historyFiles', {keyPath:'id'});
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function historyMsg(text){
+  const el = $('#historyMsg'); if (!el) return;
+  el.textContent = text;
+  clearTimeout(historyMsg._t);
+  if (text) historyMsg._t = setTimeout(() => { el.textContent = ''; }, 5000);
+}
+async function refreshHistoryFileKeys(){
+  try {
+    db ||= await openDB();
+    const keys = await new Promise((ok,bad) => { const tx=db.transaction('historyFiles','readonly'); const r=tx.objectStore('historyFiles').getAllKeys(); r.onsuccess=()=>ok(r.result); r.onerror=bad; });
+    historyFileKeys = new Set(keys.map(String));
+  } catch { historyFileKeys = new Set(); }
+  renderHistory();
+}
+async function pruneHistoryFiles(){
+  try {
+    db ||= await openDB();
+    const keep = new Set(loadHistory().map(x => String(x.id)));
+    const tx = db.transaction('historyFiles','readwrite');
+    const st = tx.objectStore('historyFiles');
+    const r = st.getAllKeys();
+    r.onsuccess = () => { for (const k of r.result) if (!keep.has(String(k))) st.delete(k); };
+  } catch { /* 静默降级 */ }
+}
+async function saveHistoryFile(id, bytes, filename){
+  try {
+    db ||= await openDB();
+    await new Promise((ok,bad) => { const tx=db.transaction('historyFiles','readwrite'); tx.objectStore('historyFiles').put({id, filename, bytes}); tx.oncomplete=ok; tx.onerror=bad; });
+    historyFileKeys.add(String(id));
+    renderHistory();
+  } catch { /* 浏览器禁用 IndexedDB 时静默降级 */ }
+}
+async function exportHistoryFile(id){
+  try {
+    db ||= await openDB();
+    const it = await new Promise((ok,bad) => { const tx=db.transaction('historyFiles','readonly'); const r=tx.objectStore('historyFiles').get(id); r.onsuccess=()=>ok(r.result); r.onerror=bad; });
+    if (!it) { historyMsg('该记录无已保存文件（旧记录或浏览器数据已清理）'); return; }
+    const mime = /\.zip$/i.test(it.filename||'') ? 'application/zip' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    saveBlob(new Blob([it.bytes], {type:mime}), it.filename || '运行结果.xlsx');
+    historyMsg('');
+  } catch { historyMsg('导出失败：本机存储不可用'); }
+}
+async function stageSave(f, res){
+  try {
+    db ||= await openDB();
+    const payload = res.spec ? xlsxWrite(res.spec) : (res.zipEntries ? zipWrite(res.zipEntries) : null);
+    if (!payload) return;
+    const item = {id:Date.now()+'_'+Math.random().toString(36).slice(2,6), feature:f.title, time:new Date().toLocaleString('zh-CN'),
+      filename: res.spec?res.filename:res.zipName, bytes:payload};
+    await new Promise((ok,bad) => { const tx = db.transaction('results','readwrite'); tx.objectStore('results').put(item); tx.oncomplete=ok; tx.onerror=bad; });
+    await renderStage();
+  } catch (e) { /* 可选能力，静默降级 */ }
+}
+async function renderStage(){
+  const el = $('#stageList');
+  try {
+    db ||= await openDB();
+    const items = await new Promise((ok,bad) => { const tx = db.transaction('results','readonly'); const r = tx.objectStore('results').getAll(); r.onsuccess=()=>ok(r.result); r.onerror=bad; });
+    items.sort((a,b)=>b.id.localeCompare(a.id));
+    el.innerHTML = items.slice(0,10).map(it =>
+      '<div class="stage-item"><span title="'+esc(it.feature+' · '+it.filename)+'">'+esc(it.feature)+' · '+esc(it.filename)+'</span>' +
+      '<span><button data-restore="'+it.id+'">取回</button><button class="del" data-del="'+it.id+'">删</button></span></div>').join('');
+    $$('#stageList [data-restore]').forEach(b => b.onclick = () => {
+      const it = items.find(x=>x.id===b.dataset.restore); if (it) saveBlob(new Blob([it.bytes]), it.filename);
+    });
+    $$('#stageList [data-del]').forEach(b => b.onclick = () => {
+      const tx = db.transaction('results','readwrite'); tx.objectStore('results').delete(b.dataset.del); tx.oncomplete = renderStage;
+    });
+  } catch { el.innerHTML = ''; }
+}
+$('#stageEnable').onchange = () => { if ($('#stageEnable').checked) renderStage(); else $('#stageList').innerHTML = ''; };
+$('#btnClear').onclick = async () => {
+  try { db ||= await openDB(); await new Promise(ok=>{ const tx=db.transaction('results','readwrite'); tx.objectStore('results').clear(); tx.oncomplete=ok; }); } catch {}
+  $('#stageList').innerHTML = '';
+};
+
+/* ---- 示例数据（内置生成，供即刻试用与验收） ---- */
+function sampleBytes(id){
+  if (id === 'detail'){
+    const headers = ['财务日期','结算对象','是否应收','工作号','费用名称','ETD','币种','应收金额','应收(折合RMB)','应付金额','应付(折合RMB)','是否完全核销','销账日期','开票日期','发票号','归属公司'];
+    const rows = [headers,
+      ['2026-11-02','客户A','是','W001','海运费','2026-11-05','USD',1000,7200,null,null,'否',null,null,null,'深圳佳友'],
+      ['2026-11-03','客户B','是','W002','报关费','2026-11-06','RMB',500,500,null,null,'否',null,null,null,''],
+      ['2026-11-04','供应商C','否','W003','拖车费','2026-11-07','RMB',null,null,300,300,'否',null,null,null,'深圳佳友'],
+      ['2026-11-05','客户D','是','W004','仓储费','2026-11-08','RMB',900,900,null,null,'否',null,null,null,'其他公司']];
+    return xlsxWrite({sheets:[{name:'沃行导出',rows}]});
+  }
+  if (id === 'accrual'){
+    const mkDetail = (arr) => [['','结算对象','','','','','币种','应收金额','应收(折合RMB)','金蝶编码'], ...arr.map(r=>['',r[0],'','','','',r[1],r[2],r[3],r[4]])];
+    const mkPay = (arr) => [['','结算对象','','','','','币种','应付金额','应付(折合RMB)','金蝶编码'], ...arr.map(r=>['',r[0],'','','','',r[1],r[2],r[3],r[4]])];
+    const mkInv = (arr) => {
+      const hh = new Array(25).fill(''); hh[19]='结算对象'; hh[20]='币种'; hh[21]='汇率'; hh[22]='原币'; hh[23]='折合合计(CNY)'; hh[24]='金蝶编码';
+      return [hh, ...arr.map(r=>{ const line=new Array(25).fill(''); line[19]=r[0]; line[20]=r[1]; line[21]=r[5]; line[22]=r[2]; line[23]=r[3]; line[24]=r[4]; return line; })];
+    };
+    const mkCost = (arr) => {
+      const hh = new Array(17).fill(''); hh[11]='结算对象'; hh[12]='币种'; hh[13]='汇率'; hh[14]='原币'; hh[15]='折合合计(CNY)'; hh[16]='金蝶编码';
+      return [new Array(17).fill(''), hh, ...arr.map(r=>{ const line=new Array(17).fill(''); line[11]=r[0]; line[12]=r[1]; line[13]=r[5]; line[14]=r[2]; line[15]=r[3]; line[16]=r[4]; return line; })];
+    };
+    return xlsxWrite({sheets:[
+      {name:'应收明细表',rows:mkDetail([['客户A','USD',1000,7200,'KH001'],['客户B','RMB',500,500,'KH002']])},
+      {name:'开票收入',rows:mkInv([['客户A','USD',400,2880,'KH001',7.2],['客户C','RMB',100,100,'KH003',1]])},
+      {name:'应付明细表',rows:mkPay([['供应商C','RMB',300,300,'GYS001'],['供应商D','USD',200,1440,'GYS002']])},
+      {name:'开票成本',rows:mkCost([['供应商C','RMB',100,100,'GYS001',1]])},
+    ]});
+  }
+  if (id === 'journal'){
+    const h = ['日记账','日期','摘要','凭证摘要','账户对方科目','辅助核算','收入金额','支出金额','日记账备注','账户归属公司','业务类型'];
+    return xlsxWrite({sheets:[{name:'银行流水',rows:[h,
+      ['[RMB银行日记账]向西路RMB','2026-11-01','记-1','收款A','112202','客户-KH001',1000,null,'备注1','深圳佳友','客户'],
+      ['[RMB银行日记账]向西路RMB','2026-11-02','记-2','付款B','220202','供应商-GYS001',null,300,'备注2','深圳佳友','供应商'],
+      ['[RMB银行日记账]向西路RMB','2026-11-03','记-3','付款C','220202','0',null,200,'备注3','深圳佳友','供应商'],
+      ['[RMB银行日记账]北极燕鸥中行RMB','2026-11-04','记-4','手续费','560303','',null,10,'备注4','北极燕鸥','手续费'],
+    ]}]});
+  }
+  if (id === 'kiki'){
+    const h = ['日记账','日期','摘要','支出金额','账户归属公司','业务类型','凭证号','凭证摘要','辅助核算','缺票人','汇率'];
+    return xlsxWrite({sheets:[{name:'银行流水',rows:[h,
+      ['[RMB银行日记账]向西路RMB','2026-11-01','供应商A',1000,'深圳佳友','供应商','付1','支付供应商A','供应商-GYS001','',1],
+      ['[RMB银行日记账]向西路RMB','2026-11-02','供应商B',500,'深圳佳友','供应商','付2','支付供应商B','供应商-GYS002','张三',1],
+      ['[USD银行日记账]WCA USD','2026-11-03','银行手续费',50,'深圳佳友','手续费','付3','手续费','','',7.2],
+      ['[RMB银行日记账]向西路RMB','2026-11-04','内部调拨',200,'深圳佳友','其他','付4','内部调拨','','',1],
+      ['[RMB银行日记账]向西路RMB','2026-11-05','无凭证号',100,'深圳佳友','其他','','忽略','','',1],
+    ]}]});
+  }
+  if (id === 'hk'){
+    const h = new Array(18).fill(''); h[1]='日期'; h[3]='收入金额'; h[4]='支出金额'; h[8]='所属公司主体'; h[13]='凭证号'; h[14]='金蝶编码'; h[15]='摘要'; h[17]='币种';
+    return xlsxWrite({sheets:[{name:'202611香港佳友',rows:[h,
+      ['',{v:new Date(Date.UTC(2026,10,3)),style:{format:'yyyy-mm-dd'}},'',1000,null,'','','','深圳佳友','','','','','JY-转37','客户-KH000001','收客户A货款','','USD'],
+      ['',{v:new Date(Date.UTC(2026,10,3)),style:{format:'yyyy-mm-dd'}},'',null,500,'','','','深圳佳友','','','','','JY-转37','供应商-GYS001','付供应商B','','EUR'],
+      ['',{v:new Date(Date.UTC(2026,10,4)),style:{format:'yyyy-mm-dd'}},'',800,null,'','','','佳希亚','','','','','JXY-转26','客户-KH000002','收客户C货款','','USD'],
+      ['',{v:new Date(Date.UTC(2026,10,5)),style:{format:'yyyy-mm-dd'}},'',null,300,'','','','深圳佳友USD120佳希亚180','','','','','JY-转38','供应商-GYS002','混合主体代付','','USD'],
+    ]}]});
+  }
+  return null;
+}
+$('#btnSample').onclick = async () => {
+  const f = FEATURES.find(x=>x.id===STATE.current);
+  const bytes = sampleBytes(f.id);
+  if (!bytes) return;
+  STATE.file = bytes; STATE.fileName = '示例数据_'+f.id+'.xlsx';
+  try { STATE.sheetNames = xlsxRead(STATE.file).sheetNames; } catch { STATE.sheetNames=[]; }
+  refreshSheetSelects();
+  updateFileChip();
+  $('#runStatus').textContent = '示例已载入，点击「开始生成」';
+  $('#runStatus').style.color = 'var(--ok)';
+};
+
+$('#btnClearHistory').onclick = async () => {
+  try { localStorage.removeItem(HIST_KEY); } catch {}
+  openHistoryId = null; historyFileKeys = new Set();
+  try { db ||= await openDB(); await new Promise(ok=>{ const tx=db.transaction('historyFiles','readwrite'); tx.objectStore('historyFiles').clear(); tx.oncomplete=ok; }); } catch {}
+  renderHistory();
+};
+
+/* ---- 头像（本机 localStorage 保存，支持双击查看 / 右击更换） ---- */
+const AVATAR_KEY = 'kiki-avatar-v1';
+let currentAvatar = null;
+function applyAvatar(dataUrl){
+  currentAvatar = dataUrl || null;
+  const img = $('#avatarImg'), def = $('#avatarDefault');
+  if (!img || !def) return;
+  if (currentAvatar){ img.src = currentAvatar; img.classList.remove('hidden'); def.classList.add('hidden'); }
+  else { img.removeAttribute('src'); img.classList.add('hidden'); def.classList.remove('hidden'); }
+  const big = $('#avatarBig');
+  if (big && !$('#avatarModal').classList.contains('hidden'))
+    big.innerHTML = currentAvatar ? '<img src="'+currentAvatar+'" alt="头像">' : def.innerHTML;
+}
+function setAvatar(dataUrl){
+  currentAvatar = dataUrl || null;
+  try { currentAvatar ? localStorage.setItem(AVATAR_KEY, currentAvatar) : localStorage.removeItem(AVATAR_KEY); } catch {}
+  applyAvatar(currentAvatar);
+}
+function loadAvatar(){
+  let v = null;
+  try { v = localStorage.getItem(AVATAR_KEY); } catch {}
+  applyAvatar(v);
+}
+function pickAvatar(){ const inp = $('#avatarInput'); if (inp){ inp.value = ''; inp.click(); } }
+function openAvatarModal(){
+  const big = $('#avatarBig');
+  big.innerHTML = currentAvatar ? '<img src="'+currentAvatar+'" alt="头像">' : $('#avatarDefault').innerHTML;
+  $('#avatarModal').classList.remove('hidden');
+}
+function closeAvatarModal(){ $('#avatarModal').classList.add('hidden'); }
+const avatarMenu = $('#avatarMenu');
+function hideAvatarMenu(){ avatarMenu.classList.add('hidden'); }
+$('#avatarBox').addEventListener('click', e => {
+  if (e.target && e.target.id === 'avatarEdit'){ e.stopPropagation(); pickAvatar(); }
+});
+$('#avatarBox').addEventListener('dblclick', e => {
+  e.preventDefault(); hideAvatarMenu(); openAvatarModal();
+});
+$('#avatarBox').addEventListener('contextmenu', e => {
+  e.preventDefault();
+  avatarMenu.classList.remove('hidden');
+  const w = avatarMenu.offsetWidth || 130, h = avatarMenu.offsetHeight || 112;
+  avatarMenu.style.left = Math.max(8, Math.min(e.clientX, window.innerWidth - w - 8)) + 'px';
+  avatarMenu.style.top = Math.max(8, Math.min(e.clientY, window.innerHeight - h - 8)) + 'px';
+});
+avatarMenu.querySelectorAll('button').forEach(b => b.onclick = () => {
+  hideAvatarMenu();
+  if (b.dataset.act === 'view') openAvatarModal();
+  else if (b.dataset.act === 'change') pickAvatar();
+  else if (b.dataset.act === 'reset') setAvatar(null);
+});
+$('#avatarInput').onchange = () => {
+  const file = $('#avatarInput').files[0]; if (!file) return;
+  if (!/^image\//.test(file.type)) { historyMsg('请选择图片文件作为头像'); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    const src = fr.result;
+    const im = new Image();
+    im.onload = () => {
+      const S = 320, W = im.naturalWidth || im.width || S, H = im.naturalHeight || im.height || S;
+      const side = Math.min(W, H);
+      const c = document.createElement('canvas'); c.width = S; c.height = S;
+      const g = c.getContext('2d');
+      g.drawImage(im, (W - side) / 2, (H - side) / 2, side, side, 0, 0, S, S);
+      let out;
+      try { out = c.toDataURL('image/png'); } catch { out = src; }
+      setAvatar(out);
+    };
+    im.onerror = () => { if (String(src).length < 400000) setAvatar(src); else historyMsg('图片解析失败，请换一张图片'); };
+    im.src = src;
+  };
+  fr.readAsDataURL(file);
+};
+$('#avatarModalClose').onclick = closeAvatarModal;
+$('#avatarModal').onclick = e => { if (e.target.id === 'avatarModal') closeAvatarModal(); };
+$('#avatarModalChange').onclick = () => { closeAvatarModal(); pickAvatar(); };
+$('#avatarModalReset').onclick = () => setAvatar(null);
+document.addEventListener('click', e => { if (!avatarMenu.contains(e.target)) hideAvatarMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ hideAvatarMenu(); closeAvatarModal(); } });
+
+renderNav(); renderInput(); renderHistory(); renderStage(); loadAvatar(); refreshHistoryFileKeys();
+</script>
+</body>
+</html>
